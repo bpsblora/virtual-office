@@ -146,6 +146,7 @@ export class OfficeScene extends Phaser.Scene {
       .setOrigin(0.5, 60 / 64)
       .setScale(AVATAR_SCALE);
     this.refresh();
+    this.lastView = null; // The new floor has its own DOM labels.
     this.bus.emit("floor:changed", this.map);
     this.follow = true;
     this.fit = false;
@@ -277,11 +278,24 @@ export class OfficeScene extends Phaser.Scene {
       this.target.x += (p.x - this.target.x) * t;
       this.target.y += (p.y - this.target.y) * t;
     }
-    cam.centerOn(this.target.x, this.target.y);
+    const { x, y } = this.target;
+    const { width, height } = this.scale;
+    const last = this.lastView;
+    const desk = this.seated?.id ? this.seated : null;
+    // Idle animation changes the sprite frame, not the projection of labels.
+    if (last && last.x === x && last.y === y && last.zoom === cam.zoom &&
+        last.width === width && last.height === height && last.follow === this.follow &&
+        last.fit === this.fit && last.pointed === this.pointed && last.seated === this.seated &&
+        last.ax === this.avatar.x && last.ay === this.avatar.y && last.scaleY === this.avatar.scaleY) return;
+    this.lastView = {
+      x, y, zoom: cam.zoom, width, height, follow: this.follow, fit: this.fit,
+      pointed: this.pointed, seated: this.seated, ax: this.avatar.x, ay: this.avatar.y, scaleY: this.avatar.scaleY,
+    };
+    cam.centerOn(x, y);
     this.bus.emit("view:changed", {
       screen: this.project, avatar: this.screen(this.avatar), scaleY: this.avatar.scaleY,
-      seated: !!this.seated, desk: this.seated?.id ? this.seated : null,
-      zoom: cam.zoom, width: this.scale.width, height: this.scale.height,
+      seated: !!this.seated, desk,
+      zoom: cam.zoom, width, height,
       follow: this.follow, fit: this.fit,
     });
   }

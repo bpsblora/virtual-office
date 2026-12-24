@@ -10,20 +10,17 @@ import { OfficeUI, $ } from "./ui.js";
 import { initStudio } from "./studio.js";
 
 async function boot() {
-  const [first, second, colliders, config] = await Promise.all(
-    ["./maps/lantai1.json", "./maps/lantai2.json", "./maps/colliders.json", "./assets/pack.json"].map(
-      getJSON,
-    ),
-  );
+  const [first, second, colliders, config, published] = await Promise.all([
+    getJSON("./maps/lantai1.json"),
+    getJSON("./maps/lantai2.json"),
+    getJSON("./maps/colliders.json"),
+    getJSON("./assets/pack.json"),
+    getJSON("./maps/layout.json").catch(() => undefined),
+  ]);
 
   const params = new URLSearchParams(location.search);
   const demo = params.has("demo");
-  const layout = await createLayoutStore(
-    [first, second],
-    colliders,
-    demo,
-    await getJSON("./maps/layout.json").catch(() => undefined),
-  );
+  const layout = await createLayoutStore([first, second], colliders, demo, published);
   const plans = layout.plans();
   const requested = params.get("karakter");
   const model = demo && modelKeys.includes(requested) && config.variants?.[requested] ? requested : "pria";
@@ -42,7 +39,7 @@ async function boot() {
     )
       pack.locked.add(key);
   }
-  if (pack.supplied.has("stand")) await loadPortrait(config, model, pack);
+  const portrait = pack.supplied.has("stand") && loadPortrait(config, model, pack);
 
   // Only the synthetic office has pre-assigned designs for other employees.
   pack.guestSheets = {};
@@ -62,6 +59,7 @@ async function boot() {
         }
       }),
     );
+  await portrait;
   const bus = createEvents();
   const office = new Office(demo, () => bus.emit("office:changed"), model);
   const ui = new OfficeUI(plans, pack, office, bus);
