@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Animasi karakter · SIREJA</title>
+    <link rel="icon" href="./assets/logo.svg" />
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/portraits.css" />
+    <script type="module" src="./js/portraits.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <img src="./assets/logo.svg" alt="" width="38" height="38" />
+        <div>SIREJA<small>Studio aset</small></div>
+      </div>
+      <a href="./aset.html#office">Aset kantor ↗</a>
+    </header>
+    <article>
+      <div class="bar">
+        <div>
+          <small>SIREJA V2 &nbsp; / &nbsp; STUDIO GERAK</small>
+          <h1>Animasi karakter</h1>
+        </div>
+        <div class="switch" role="group" aria-label="Perbesaran karakter">
+          <button data-scale="1">1×</button><button data-scale="3">3×</button
+          ><button data-scale="4">4×</button>
+        </div>
+      </div>
+      <nav class="motion" aria-label="Gerakan">
+        <div class="switch" id="modes">
+          <button data-mode="stand">Berdiri</button>
+          <button data-mode="idle">Idle</button>
+          <button data-mode="walk">Jalan</button>
+          <button data-mode="run">Lari kecil</button>
+          <button data-mode="sit">Duduk</button>
+        </div>
+        <button id="pause">Jeda</button>
+        <label><input type="checkbox" id="slow" /> Gerak lambat</label>
+      </nav>
+      <p id="motion-info"></p>
+      <div class="controls">
+        <label><input type="checkbox" id="line" /> Garis kaki</label
+        ><label><input type="checkbox" id="track" checked /> Jejak lantai</label>
+        <label><input type="checkbox" id="night" /> Latar gelap</label>
+      </div>
+      <div id="collection"></div>
+      <h2>Skala di kantor</h2>
+      <p>
+        Karakter dan perabot memakai skala yang sama. Pilih Coba di kantor untuk bergerak dengan WASD, panah
+        atau joystick. Tahan Shift untuk berjalan. Pesan meja di simulasi untuk mencoba duduk.
+      </p>
+      <div id="room">
+        <canvas
+          width="490"
+          height="122"
+          aria-label="Tiga karakter berdiri di samping meja, kursi, rak dan tanaman"
+        ></canvas>
+      </div>
+      <p id="message" role="alert"></p>
+    </article>
+  </body>
+</html>

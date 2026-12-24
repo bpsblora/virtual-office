@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="id">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'"
+  />
+  <title>Pindah PC · SIREJA</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #eef5ef;
+      color: #153831;
+      font:
+        16px/1.55 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 720px;
+      margin: 4vh auto;
+      padding: 20px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 750;
+      letter-spacing: 0.08em;
+    }
+    h1 {
+      font-size: clamp(26px, 5vw, 38px);
+      line-height: 1.2;
+      letter-spacing: -0.04em;
+      margin-bottom: 0.4em;
+    }
+    section {
+      background: white;
+      padding: 20px;
+      border: 1px solid #d7e3dc;
+      border-radius: 18px;
+      margin: 16px 0;
+    }
+    h2 {
+      font-size: 19px;
+      margin: 0;
+    }
+    p,
+    ul {
+      margin: 8px 0 16px;
+    }
+    button,
+    a {
+      font: inherit;
+      font-weight: 600;
+      color: #00654d;
+    }
+    button {
+      cursor: pointer;
+      padding: 10px 16px;
+      background: #00654d;
+      color: white;
+      border: 0;
+      border-radius: 10px;
+    }
+    button:disabled {
+      color: #45605a;
+      background: #e6eeeb;
+      cursor: default;
+    }
+    small {
+      display: block;
+      overflow-wrap: anywhere;
+      color: #475f57;
+    }
+    input {
+      max-width: 100%;
+      font: inherit;
+      margin: 8px 0;
+    }
+    #info {
+      color: #873d2b;
+      overflow-wrap: anywhere;
+    }
+    #info:empty {
+      display: none;
+    }
+  </style>
+  <main>
+    <header><img src="assets/logo.svg" width="36" alt="" />SIREJA V2</header>
+    <h1>Pindah PC</h1>
+    <small id="origin"></small>
+    <p>
+      Gunakan halaman ini di browser dan alamat yang biasa dipakai. Simpan dulu perubahan di editor atau
+      profil. Halaman ini hanya memindahkan denah V2 dan profil simulasi yang tersimpan di perangkat ini.
+    </p>
+    <section>
+      <h2>1 · Di PC lama</h2>
+      <p id="summary">Memeriksa penyimpanan…</p>
+      <ul id="items"></ul>
+      <button id="download" disabled>Unduh pengaturan</button>
+    </section>
+    <section>
+      <h2>2 · Di PC baru</h2>
+      <p>
+        Pilih berkas JSON hasil unduhan Anda. Hanya entri yang belum ada di browser ini yang akan ditambahkan.
+      </p>
+      <input id="file" type="file" accept=".json,application/json" aria-label="Pilih cadangan pengaturan" />
+      <p id="preview" role="status"></p>
+      <button id="restore" disabled>Pulihkan pengaturan</button>
+      <p id="info" role="status"></p>
+    </section>
+    <p><a href="./?demo">Buka simulasi V2 →</a></p>
+    <small
+      >Login, token, cache reservasi, catatan pegawai dan data Google Sheets tidak disalin. Untuk alamat atau
+      profil browser lain, ulangi di tempat asal masing-masing.</small
+    >
+  </main>
+  <script type="module">
+    import { normalizeAvatar } from "./js/profile/model.js";
+    import { layoutModel } from "./js/admin/layout.js";
+    import { extendColliders } from "./js/admin/orientation.js";
+    const $ = (id) => document.getElementById(id);
+    const labels = {
+      "sireja.v2.layout.demo": "Denah V2 · simulasi",
+      "sireja.v2.layout.office": "Denah V2 · kantor",
+      "sireja.v2.demo.profile.pria": "Profil simulasi · pria",
+      "sireja.v2.demo.profile.wanita": "Profil simulasi · wanita",
+      "sireja.v2.demo.profile.hijab": "Profil simulasi · hijab",
+    };
+    const format = "sireja-v2-pc-1";
+    let model,
+      draft,
+      request = 0;
+    const invalid = () => {
+      throw Error("Format pengaturan tidak sesuai. Pilih cadangan SIREJA dari PC lama.");
+    };
+    const parse = (text) =>
+      JSON.parse(text, (k, v) => {
+        if (
+          ["__proto__", "constructor", "prototype", "password", "token", "session", "credentials"].includes(
+            k.toLowerCase(),
+          )
+        )
+          invalid();
+        return v;
+      });
+    async function check(key, raw) {
+      if (!Object.hasOwn(labels, key) || typeof raw !== "string") invalid();
+      const data = parse(raw);
+      if (!data || typeof data !== "object") invalid();
+      if (key.startsWith("sireja.v2.layout.")) {
+        if (!model) {
+          const [first, second, colliders] = await Promise.all(
+            ["lantai1", "lantai2", "colliders"].map(async (name) =>
+              (await fetch("./maps/" + name + ".json")).json(),
+            ),
+          );
+          extendColliders(colliders);
+          model = layoutModel([first, second], colliders);
+        }
+        return JSON.stringify(model.inspect(data).data);
+      }
+      if (key.startsWith("sireja.v2.demo.profile.")) {
+        if (Array.isArray(data) || !Object.hasOwn(data, "characterType")) invalid();
+        const avatar = normalizeAvatar(data, key.split(".").at(-1));
+        delete avatar.note;
+        return JSON.stringify(avatar);
+      }
+      invalid();
+    }
+    function scan() {
+      const keys = Object.keys(labels).filter((key) => localStorage.getItem(key) !== null);
+      $("items").replaceChildren(
+        ...keys.map((key) => {
+          const li = document.createElement("li");
+          li.textContent = labels[key];
+          return li;
+        }),
+      );
+      $("download").disabled = !keys.length;
+      $("summary").textContent = keys.length
+        ? keys.length + " pengaturan ditemukan. Salin berkas unduhan bersama paket proyek."
+        : "Tidak ada pengaturan tersimpan yang perlu dipindahkan dari browser dan alamat ini.";
+      return keys;
+    }
+    const report = (e) => {
+      $("info").textContent = e.message;
+    };
+    $("origin").textContent = location.origin;
+    if (!["127.0.0.1", "localhost", "[::1]"].includes(location.hostname) || window.top !== window.self) {
+      $("summary").textContent = "Buka lewat server lokal di PC Anda.";
+      $("file").disabled = true;
+    } else {
+      try {
+        scan();
+      } catch (e) {
+        report(e);
+      }
+      window.addEventListener("storage", scan);
+      $("download").onclick = async () => {
+        $("info").textContent = "";
+        const entries = {};
+        try {
+          const keys = scan();
+          $("download").disabled = true;
+          for (const k of keys) entries[k] = await check(k, localStorage.getItem(k));
+          if (!keys.length) return;
+          const url = URL.createObjectURL(
+            new Blob([JSON.stringify({ format, entries }, null, 2)], { type: "application/json" }),
+          );
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "SIREJA-V2-pengaturan-" + new Date().toISOString().slice(0, 10) + ".json";
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 30000);
+        } catch (e) {
+          report(e);
+        } finally {
+          scan();
+        }
+      };
+      $("file").onchange = async () => {
+        const id = ++request;
+        const f = $("file").files[0];
+        draft = null;
+        $("restore").disabled = true;
+        $("preview").textContent = "";
+        $("info").textContent = "";
+        if (!f) return;
+        try {
+          if (f.size > 8000000) invalid();
+          const obj = parse(await f.text());
+          if (
+            obj?.format !== format ||
+            !obj.entries ||
+            Array.isArray(obj.entries) ||
+            typeof obj.entries !== "object"
+          )
+            invalid();
+          const next = [];
+          for (const [k, v] of Object.entries(obj.entries)) {
+            const value = await check(k, v);
+            if (localStorage.getItem(k) === null) next.push([k, value]);
+          }
+          if (id !== request) return;
+          draft = next;
+          $("preview").textContent = next.length
+            ? "Akan ditambahkan · " + next.map(([k]) => labels[k]).join(", ")
+            : "Tidak ada pengaturan baru.";
+          $("restore").disabled = !next.length;
+        } catch (e) {
+          if (id === request) report(e);
+        }
+      };
+      $("restore").onclick = () => {
+        if (!draft?.length) return;
+        const added = [];
+        try {
+          for (const [key, value] of draft) {
+            if (localStorage.getItem(key) !== null) continue;
+            localStorage.setItem(key, value);
+            added.push(key);
+          }
+          $("preview").textContent =
+            added.length + " pengaturan dipulihkan. Muat ulang tab kantor yang masih terbuka.";
+          $("restore").disabled = true;
+          draft = null;
+          $("file").value = "";
+          scan();
+        } catch (e) {
+          for (const key of added) localStorage.removeItem(key);
+          report(e);
+        }
+      };
+    }
+  </script>
+</html>

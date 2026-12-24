@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Panduan pixel art · SIREJA V2</title>
+    <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/catalog.css" />
+    <script type="module" src="./js/catalog.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <img src="./assets/logo.svg" alt="" width="38" height="38" />
+        <div>SIREJA<small>Studio aset</small></div>
+      </div>
+      <a href="./?demo">Buka simulasi ↗</a>
+    </header>
+    <article>
+      <div class="intro">
+        <div>
+          <small>PANDUAN PIXEL ART &nbsp; / &nbsp; V2</small>
+          <h1>Mulai dari satu pose</h1>
+          <p>
+            Gambar karakter utuh menghadap depan di kanvas <b>32 × 64 px</b>. Letakkan kaki di tengah, tepat
+            di atas garis oranye. Buka <b>Studio aset → Pose awal → Pilih PNG → Coba di kantor</b> untuk
+            membandingkan ukurannya dengan meja dan pintu.
+          </p>
+          <a href="./assets/templates/pola-stand.png" download>Unduh pola 32 × 64</a>
+        </div>
+        <figure>
+          <canvas id="avatar" width="32" height="64" aria-label="Contoh pose dalam bingkai pola"></canvas>
+          <figcaption>Perbesaran 3×</figcaption>
+        </figure>
+      </div>
+      <nav>
+        <a href="./karakter.html">Lihat animasi karakter ↗</a>
+        <a href="#pose">01 &nbsp; Karakter</a><a href="#office">02 &nbsp; Kantor</a
+        ><a href="#building">03 &nbsp; Bangunan</a><a href="#install">04 &nbsp; Pasang PNG</a>
+      </nav>
+      <p id="error" role="alert"></p>
+      <section id="pose">
+        <h2>01 &nbsp; Karakter</h2>
+        <p>
+          Gambar di layer baru. Sembunyikan pola saat ekspor. Pakai PNG transparan skala 1×, tanpa margin
+          tambahan, jarak antarframe, atau bayangan lantai. Pertahankan ukuran kanvas dan hindari pemotongan
+          otomatis. Posisi dihitung dari kiri atas, mulai dari 0.
+        </p>
+        <ul>
+          <li>
+            Titik kaki setiap frame ada di <b>(16, 60)</b>. Piksel terakhir telapak di baris <b>y = 59</b>.
+            Sisakan empat baris kosong di bawah. Usahakan puncak rambut sekitar y = 6 dan sisakan ruang di
+            sisi kiri dan kanan.
+          </li>
+          <li>
+            Setelah pose disetujui, buat empat baris dari atas ke bawah dalam urutan
+            <b>depan ↓, kiri ←, kanan →, belakang ↑</b>. Animasi berjalan dari kiri ke kanan. Gunakan satu
+            siklus tanpa mengulang frame pertama di ujung.
+          </li>
+          <li>
+            Untuk jalan dan lari, buat kontak kaki bergantian pada kolom 1 dan 5. Gerakan di layar mengikuti
+            jarak tempuh. Untuk duduk, gunakan titik acuan yang sama dan gambar kaki menekuk sedikit lebih
+            tinggi.
+          </li>
+        </ul>
+        <h3>assets/characters/base/</h3>
+        <div class="grid" id="poses"></div>
+        <details>
+          <summary>Bagaimana jika baju, rambut dan hijab terpisah?</summary>
+          <p>
+            Mulai dengan satu karakter utuh. Jika perlu kustomisasi, ekspor setiap bagian pada kanvas dengan
+            ukuran, urutan frame, gerakan dan titik acuan yang sama persis. Bagian yang tidak digambar harus
+            transparan.
+          </p>
+          <p>
+            Di dalam <code>assets/characters/</code> gunakan folder <code>base/</code>, <code>eyes/</code>,
+            <code>shoes/</code>, <code>bottoms/</code>, <code>tops/</code>, <code>hair/</code> atau
+            <code>hijab/</code> dan <code>accessories/</code>. Misalnya <code>tops/pdh/idle.png</code> dan
+            <code>bottoms/rok/idle.png</code>. Celana pendek, panjang, rok dan sarung bisa memiliki folder
+            sendiri. Gabungkan satu set dulu di pack.json.
+          </p>
+        </details>
+      </section>
+      <section id="office">
+        <h2>02 &nbsp; Furnitur dan tangga</h2>
+        <p>
+          Mulai dari <b>meja_N</b> dan <b>kursi_N</b> untuk menguji skala. Ukuran di bawah adalah ukuran
+          kanvas PNG. Pada pola, tanda silang oranye menunjukkan titik acuan dan blok hijau menunjukkan area
+          benturan jika ada. Ikuti ukuran tapak contoh. Jangan sertakan pola, ikon status reservasi, nama atau
+          karakter dalam gambar furnitur.
+        </p>
+        <p>
+          Akhiran N, S, E, W menunjukkan posisi kursi di atas, bawah, kanan atau kiri meja. Gambar kursi
+          menghadap ke meja. Untuk kubikel berbentuk L, ikuti contoh masing-masing k0 sampai k3. Tangga 2
+          mencakup lubang penghubung dan pagar.
+        </p>
+        <h3>assets/furniture/</h3>
+        <div class="grid" id="furniture"></div>
+      </section>
+      <section id="building">
+        <h2>03 &nbsp; Lantai dan bangunan</h2>
+        <p>
+          Denah ortogonal memakai petak <b>32 × 32 px</b>. Buat lantai yang menyambung di keempat sisi.
+          Dinding, ambang pintu dan jendela diulang mengikuti panjang ruas dan dipotong pada ujungnya. Gambar
+          komponen tegak agar tersambung atas–bawah, komponen lain kiri–kanan. Semak dan permadani memakai
+          gambar utuh.
+        </p>
+        <h3>assets/tilesets/</h3>
+        <div class="grid" id="tilesets"></div>
+      </section>
+      <section id="install">
+        <h2>04 &nbsp; Pasang PNG secara permanen</h2>
+        <ol>
+          <li>
+            Cek di Studio aset. Pratinjau hilang saat halaman dimuat ulang. Tombol <b>Pola</b> memberi garis
+            bantu dan <b>Contoh</b> mengunduh gambar aktif dengan ukuran asli.
+          </li>
+          <li>
+            Simpan PNG final sesuai folder dan nama yang tertera. Jalur di halaman ini dihitung dari folder
+            tempat <code>index.html</code> berada. Huruf besar dan kecil harus sama.
+          </li>
+          <li>
+            Edit <code>assets/pack.json</code>. Isi hanya file yang sudah ada. Jalur di JSON dimulai
+            setelah <code>assets/</code>. Pose depan saat ini memakai
+            <code>"stand": ["characters/base/stand.png"]</code>.
+          </li>
+          <li>
+            Muat ulang simulasi. Jika PNG gagal dimuat, Studio aset menampilkan penyebabnya dan kantor memakai
+            contoh sementara. Pose diam lengkap akan menggantikan stand. Jika baru ada animasi jalan, animasi
+            itu juga dipakai untuk lari.
+          </li>
+        </ol>
+        <details>
+          <summary>Contoh konfigurasi dengan beberapa layer</summary>
+          <p>
+            File dilukis berurutan dari lapisan terbawah ke teratas. Semua jalur dalam contoh ini perlu
+            tersedia sebelum dipakai.
+          </p>
+          <pre>
+{
+  "character": {
+    "stand": ["characters/base/stand.png"],
+    "idle": [
+      "characters/base/idle.png",
+      "characters/bottoms/rok/idle.png",
+      "characters/tops/pdh/idle.png",
+      "characters/hijab/biru/idle.png"
+    ],
+    "walk": [],
+    "run": [],
+    "sit": []
+  },
+  "office": {
+    "parket": "tilesets/parket.png",
+    "meja_N": "furniture/meja_N.png",
+    "kursi_N": "furniture/kursi_N.png"
+  }
+}</pre
+          >
+        </details>
+        <a href="./?demo">Kembali ke simulasi ↗</a>
+      </section>
+    </article>
+  </body>
+</html>

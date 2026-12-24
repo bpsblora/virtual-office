@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#f7faf7" />
+    <title>SIREJA · Kantor virtual</title>
+    <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/profile.css" />
+    <link rel="stylesheet" href="./css/admin.css" />
+    <link rel="stylesheet" href="./css/office.css" />
+    <script src="./vendor/phaser.min.js"></script>
+    <script type="module" src="./js/main.js"></script>
+  </head>
+  <body class="office">
+    <header>
+      <div class="brand">
+        <img src="./assets/logo.svg" alt="" width="38" height="38" />
+        <div>SIREJA<small>Kantor virtual</small></div>
+        <span id="mode-badge" hidden>Simulasi</span>
+      </div>
+      <button id="search" aria-label="Cari meja, ruang, atau pegawai" class="search">
+        <i data-icon="search"></i><span>Cari meja, ruang, atau pegawai</span><kbd>/</kbd>
+      </button>
+      <nav aria-label="Menu kantor">
+        <button id="help" aria-label="Panduan" title="Panduan"><i data-icon="help"></i></button>
+        <button id="more" popovertarget="more-menu" aria-label="Menu lainnya" title="Menu lainnya">
+          <i data-icon="more"></i>
+        </button>
+        <button class="primary" id="account">
+          <i data-icon="user"></i><canvas id="pf-mini" width="32" height="32" hidden></canvas
+          ><span>Masuk</span>
+        </button>
+      </nav>
+      <div id="more-menu" popover>
+        <button id="guide-open"><i data-icon="help"></i>Panduan kantor</button>
+        <button id="studio-open"><i data-icon="pixel"></i>Studio aset</button>
+        <button id="admin-open" disabled><i data-icon="edit"></i>Edit ruang <small>Admin</small></button>
+      </div>
+    </header>
+    <main>
+      <div id="stage" aria-label="Denah kantor. Gunakan WASD atau tombol arah untuk bergerak."></div>
+      <div id="pins" aria-hidden="true"></div>
+      <div class="floor panel">
+        <div class="switch" aria-label="Pilih lantai" role="group">
+          <button data-floor="1" aria-pressed="true">Lantai 1</button
+          ><button data-floor="2" aria-pressed="false">Lantai 2</button>
+        </div>
+        <button id="count" title="Perbarui status meja"><span></span><i data-icon="refresh"></i></button>
+        <div id="capacity" hidden aria-hidden="true"><b></b><b></b><b></b></div>
+      </div>
+      <div class="legend panel">
+        <span><b></b>Tersedia</span><span><b></b>Terisi</span><span><b></b>Meja saya</span>
+      </div>
+      <div class="camera-tools">
+        <div class="dock panel">
+          <button id="follow" title="Ikuti saya" aria-label="Ikuti saya"><i data-icon="target"></i></button>
+          <button id="overview" title="Peta penuh" aria-label="Peta penuh"><i data-icon="map"></i></button>
+        </div>
+        <div class="zoom panel">
+          <button id="plus" aria-label="Perbesar"><i data-icon="plus"></i></button>
+          <button id="minus" aria-label="Perkecil"><i data-icon="minus"></i></button>
+        </div>
+      </div>
+      <div id="joy" role="group" aria-label="Joystick gerak"><span></span></div>
+      <div id="hover" hidden></div>
+      <div id="toast" role="status" hidden></div>
+      <div id="load" role="status">Menyiapkan kantor…</div>
+    </main>
+    <section id="reservation-bar" aria-label="Reservasi hari ini">
+      <div class="desk-icon"><canvas id="desk-pixel" width="94" height="80" aria-hidden="true"></canvas></div>
+      <div class="res-info"><strong id="res-title">Reservasi meja</strong><span id="res-meta"></span></div>
+      <button class="primary" id="my-desk"><span>Cari meja</span><i data-icon="arrow"></i></button>
+    </section>
+    <dialog id="finder" aria-labelledby="finder-title">
+      <div class="heading">
+        <div>
+          <h2 id="finder-title">Cari meja</h2>
+          <small class="date-label"></small>
+        </div>
+        <button data-dismiss></button>
+      </div>
+      <label class="field"
+        ><i data-icon="search"></i
+        ><input
+          id="query"
+          type="search"
+          autocomplete="off"
+          placeholder="ID, ruangan, nama atau fasilitas"
+          aria-label="Cari meja"
+      /></label>
+      <div class="filters">
+        <select aria-label="Lantai" id="level">
+          <option value="">Semua lantai</option>
+          <option value="1">Lantai 1</option>
+          <option value="2">Lantai 2</option>
+        </select>
+        <label><input type="checkbox" id="free" /> Hanya tersedia</label>
+      </div>
+      <div id="facility-filter" role="group" aria-label="Fasilitas yang harus tersedia" hidden></div>
+      <div class="result-summary">
+        <span id="result-count" role="status"></span><button id="reset-filters">Atur ulang</button>
+      </div>
+      <div id="results"></div>
+      <button id="finder-retry" hidden>Perbarui status meja</button>
+    </dialog>
+    <dialog id="detail" aria-labelledby="desk-title">
+      <div class="heading">
+        <button id="back-results" aria-label="Kembali ke hasil pencarian"><i data-icon="back"></i></button>
+        <small class="date-label"></small>
+        <button data-dismiss></button>
+      </div>
+      <div class="desk-heading">
+        <div class="desk-icon">
+          <canvas id="desk-preview" width="144" height="148" aria-hidden="true"></canvas>
+        </div>
+        <div>
+          <h2 id="desk-title"></h2>
+          <p id="room-name"></p>
+        </div>
+        <strong id="availability"></strong>
+      </div>
+      <p id="desk-tools"></p>
+      <div id="occupant"></div>
+      <p id="occupant-note"></p>
+      <p id="notice"></p>
+      <p id="book-error" role="alert"></p>
+      <div class="actions">
+        <button id="go-desk"><i data-icon="route"></i>Ke meja</button>
+        <button class="primary" id="book"></button>
+      </div>
+    </dialog>
+    <dialog id="cancel-booking" aria-labelledby="cancel-title">
+      <h2 id="cancel-title">Batalkan reservasi?</h2>
+      <p id="cancel-info"></p>
+      <div class="actions">
+        <button id="keep">Tetap pesan</button><button class="danger" id="release">Ya, batalkan</button>
+      </div>
+    </dialog>
+    <dialog id="admin-login" aria-labelledby="admin-title">
+      <div class="heading">
+        <h2 id="admin-title">Masuk sebagai admin</h2>
+        <button data-dismiss></button>
+      </div>
+      <form id="admin-form">
+        <p>Editor tata ruang memakai akun admin SIREJA. Perubahan tersimpan di browser ini.</p>
+        <label>Nama pengguna<input id="admin-name" type="text" required autocomplete="username" /></label>
+        <label
+          >Kata sandi<input id="admin-password" type="password" required autocomplete="current-password"
+        /></label>
+        <p id="admin-error" role="alert"></p>
+        <button class="primary" type="submit">Buka editor</button>
+      </form>
+    </dialog>
+    <dialog id="layout-editor" aria-labelledby="editor-title">
+      <div id="ed-body">
+        <div class="ed-top">
+          <div>
+            <h2 id="editor-title">Edit ruang</h2>
+            <small id="ed-mode"></small>
+          </div>
+          <div class="ed-floors">
+            <button id="ed-first">Lantai 1</button><button id="ed-second">Lantai 2</button>
+          </div>
+          <button id="ed-logout">Keluar admin</button>
+          <button id="ed-close" aria-label="Tutup editor"><i data-icon="close"></i></button>
+        </div>
+        <div class="ed-work">
+          <div id="ed-stage">
+            <canvas
+              id="ed-map"
+              tabindex="0"
+              aria-label="Denah interaktif. Pilih objek di denah atau daftar, gunakan tombol panah untuk menggeser."
+            ></canvas>
+            <div class="ed-zoom">
+              <button id="ed-focus" hidden title="Fokus ke pilihan" aria-label="Fokus ke pilihan">
+                <i data-icon="target"></i>
+              </button>
+              <button id="ed-minus" aria-label="Perkecil"><i data-icon="minus"></i></button
+              ><button id="ed-fit" title="Tampilkan seluruh lantai">100%</button
+              ><button id="ed-plus" aria-label="Perbesar"><i data-icon="plus"></i></button>
+            </div>
+            <div class="ed-history">
+              <button id="ed-undo" title="Urungkan (Ctrl+Z)">↶ Urung</button
+              ><button id="ed-redo" title="Ulangi (Ctrl+Y)">↷ Ulang</button>
+            </div>
+          </div>
+          <div id="ed-panel">
+            <div class="ed-tabs">
+              <button id="ed-objects">Objek</button><button id="ed-openings">Bukaan</button
+              ><button id="ed-add">Tambah</button>
+            </div>
+            <div id="ed-selection">
+              <label for="ed-list" id="ed-label">Pilih objek</label>
+              <select id="ed-list"></select>
+              <div id="ed-controls" hidden>
+                <div class="ed-pair">
+                  <label>X <input type="number" id="ed-x" step="1" /></label>
+                  <label>Y <input type="number" id="ed-y" step="1" /></label>
+                </div>
+                <div class="ed-pair">
+                  <button id="ed-turn">Putar 90°</button><button id="ed-copy" hidden>Salin</button
+                  ><button id="ed-delete">Hapus</button>
+                </div>
+              </div>
+              <div id="ed-facilities" hidden>
+                <strong>Fasilitas meja</strong>
+                <div id="ed-tools"></div>
+              </div>
+              <p id="ed-hint"></p>
+            </div>
+            <div id="ed-catalog" hidden></div>
+            <label class="ed-step"
+              >Langkah geser<select id="ed-grid">
+                <option value="1">1 px</option>
+                <option value="8" selected>8 px</option>
+                <option value="16">16 px</option>
+                <option value="32">32 px</option>
+              </select></label
+            >
+            <details id="ed-files">
+              <summary>Kelola denah</summary>
+              <p>JSON memuat kedua lantai. Simpan untuk menerapkan perubahan di browser ini.</p>
+              <div class="ed-pair">
+                <button id="ed-import">Impor JSON</button><button id="ed-export">Ekspor JSON</button>
+              </div>
+              <input id="ed-file" hidden type="file" accept=".json,application/json" />
+              <button id="ed-reset">Pulihkan denah bawaan</button>
+            </details>
+          </div>
+        </div>
+        <div class="ed-bottom">
+          <div id="ed-message" role="status"></div>
+          <button id="ed-test">Cek jalur</button><button id="ed-save" class="primary">Simpan denah</button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="login" aria-labelledby="login-title">
+      <div class="login-scene">
+        <canvas width="256" height="80" aria-hidden="true" id="welcome-art"></canvas
+        ><button data-dismiss></button>
+      </div>
+      <form id="login-form">
+        <h2 id="login-title">Masuk ke SIREJA</h2>
+        <p id="login-info"></p>
+        <div id="login-context" hidden></div>
+        <div id="token-field">
+          <label for="token">Token pegawai</label>
+          <div class="token-box">
+            <i data-icon="key"></i
+            ><input
+              type="password"
+              autocomplete="current-password"
+              id="token"
+              required
+              placeholder="Masukkan token Anda"
+              spellcheck="false"
+              autocapitalize="none"
+            />
+            <button id="show-token" type="button" aria-label="Tampilkan token" aria-pressed="false">
+              <i data-icon="eye"></i>
+            </button>
+          </div>
+        </div>
+        <p id="login-error" role="alert"></p>
+        <button type="submit" id="sign-in" class="primary">Masuk</button>
+        <small id="login-foot">Sesi berlaku hingga 8 jam di tab ini.</small>
+      </form>
+    </dialog>
+    <dialog id="mk" aria-labelledby="pf-title">
+      <div class="pf-heading">
+        <div>
+          <h2 id="pf-title">Profil saya</h2>
+          <div id="identity"></div>
+        </div>
+        <button id="logout">Keluar akun</button><button data-dismiss></button>
+      </div>
+      <div class="pf-content">
+        <div class="pf-preview">
+          <div class="pf-stage">
+            <button id="pf-left" aria-label="Putar ke kiri">‹</button>
+            <canvas id="pv" width="48" height="84" role="img" aria-label="Pratinjau karakter"></canvas>
+            <button id="pf-right" aria-label="Putar ke kanan">›</button>
+          </div>
+          <div class="pf-tools">
+            <div id="pp" role="group" aria-label="Gerakan karakter"></div>
+            <div class="pf-variants">
+              <button id="pf-spin" aria-pressed="false">Putar</button><button id="pf-shuffle">Acak</button>
+            </div>
+            <button id="pf-reset">Urungkan perubahan</button>
+          </div>
+        </div>
+        <div class="pf-settings">
+          <div role="tablist" id="tb" aria-label="Pengaturan profil"></div>
+          <div id="profile-panel" role="tabpanel" tabindex="0">
+            <div id="kb"></div>
+            <div id="activity" hidden>
+              <label for="office-status">Status di kantor</label>
+              <select id="office-status"></select>
+              <p class="pf-hint">Status tampil di atas karakter Anda dan di detail meja yang Anda pesan.</p>
+              <label for="desk-note">Catatan meja hari ini <span id="note-count"></span></label>
+              <textarea
+                id="desk-note"
+                maxlength="48"
+                rows="2"
+                placeholder="Misalnya, kembali pukul 13.00"
+                aria-describedby="note-hint"
+              ></textarea>
+              <p class="pf-hint" id="note-hint"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pf-footer">
+        <div role="status" id="profile-sync"></div>
+        <button id="pf-cancel">Batal</button><button class="primary" id="pf-save">Simpan profil</button>
+      </div>
+    </dialog>
+    <dialog id="guide">
+      <div class="heading">
+        <h2>Menjelajah kantor</h2>
+        <button data-dismiss></button>
+      </div>
+      <dl>
+        <dt>Bergerak</dt>
+        <dd>
+          Gunakan WASD, tombol panah, atau joystick. Tahan Shift untuk berjalan pelan. Ketuk lantai untuk
+          menuju titik tertentu. Ketuk sofa atau kursi bebas untuk duduk. Ketuk lagi atau bergerak untuk
+          berdiri. Kursi meja reservasi hanya untuk pemesan.
+        </dd>
+        <dt>Kamera</dt>
+        <dd>
+          Seret denah untuk menggeser. Gulir atau cubit untuk mengatur jarak. Pilih Ikuti saya untuk kembali
+          ke karakter.
+        </dd>
+        <dt>Meja dan ruangan</dt>
+        <dd>
+          Klik meja untuk melihat status dan reservasi. Tombol <kbd>/</kbd> membuka pencarian. Ke meja memandu
+          karakter lewat tangga bila perlu.
+        </dd>
+        <dt>Edit ruang</dt>
+        <dd>
+          Pilih Menu lainnya lalu Edit ruang untuk membuka editor admin. Pilih objek atau bukaan, geser dan
+          cek jalur. Di simulasi Anda bisa langsung mencoba tanpa akun admin.
+        </dd>
+        <dt>Profil</dt>
+        <dd>
+          Masuk lalu pilih Profil. Pilih figur dan seragam, atau atur pakaian satu per satu. Simpan profil
+          untuk menerapkannya di kantor.
+        </dd>
+        <dt>Penanda meja</dt>
+        <dd>
+          Hijau berarti kosong, jingga terisi, biru milik Anda. Abu-abu berarti data belum tersedia. Avatar di
+          kursi menandakan reservasi hari ini.
+        </dd>
+      </dl>
+      <a id="demo-link" href="?demo">Coba simulasi tanpa Google Sheets</a>
+    </dialog>
+    <dialog id="studio">
+      <div class="heading">
+        <h2>Studio aset</h2>
+        <button data-dismiss></button>
+      </div>
+      <p class="small">Cek PNG di perangkat ini. Pratinjau di kantor berlaku sampai halaman dimuat ulang.</p>
+      <div class="workbench">
+        <div>
+          <div id="preview"><canvas id="sample" width="32" height="64"></canvas></div>
+          <div id="directions" class="switch">
+            <button data-row="0" aria-pressed="true">Depan</button><button data-row="1">Kiri</button
+            ><button data-row="2">Kanan</button><button data-row="3">Belakang</button>
+          </div>
+          <label id="show-guide"><input id="baseline" type="checkbox" checked /> Garis telapak kaki</label>
+        </div>
+        <div class="settings">
+          <label>Jenis aset<select id="asset-key"></select></label>
+          <section class="card">
+            <strong id="dimensions"></strong>
+            <div id="layout"></div>
+            <code id="path"></code>
+          </section>
+          <label id="choose"
+            ><i data-icon="upload"></i>Pilih PNG<input type="file" id="file" accept="image/png"
+          /></label>
+          <p id="report" role="status"></p>
+          <button class="primary" id="trial" disabled>Coba di kantor</button>
+        </div>
+      </div>
+      <footer>
+        <button id="template">Unduh pola</button><button id="example">Unduh contoh</button
+        ><a href="./karakter.html" target="_blank" rel="noopener">Lihat karakter ↗</a
+        ><a href="./aset.html" target="_blank" rel="noopener">Panduan aset ↗</a>
+      </footer>
+    </dialog>
+  </body>
+</html>
