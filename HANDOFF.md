@@ -2,11 +2,19 @@
 
 Diperbarui 24 Desember 2026. Folder yang berisi berkas ini adalah akar proyek. Namanya boleh diganti. Simulasi, aset, sumber gambar, pengujian dan pembuat paket situs dapat dijalankan tanpa direktori lama.
 
-**Posisi terakhir** — Tahap 3 dan 4 siap ditinjau pemilik proyek. Tunggu persetujuan pemilik sebelum memulai tahap 5. Belum ada penggantian situs atau pengujian transaksi pada Google Sheets asli dalam pengerjaan V2 ini.
+**Posisi terakhir** — Fase 1 dan 2 selesai. Fase 3 dan 4 menunggu [tinjauan pemilik di simulasi](README.md#tinjauan-tahap-3-dan-4). Roadmap baru sudah disepakati. **Jangan mulai fase 4.5A atau pengembangan lain tanpa konfirmasi pemilik.** Belum ada pengujian transaksi pada Google Sheets asli maupun penggantian situs.
+
+## Riwayat Git
+
+- Riwayat lokal pada cabang `main` dimulai dari commit `f0e7689`, bertag `v2.0.0-alpha.4`. Commit ini memuat 152 berkas hasil pemindahan sebelum revisi dokumentasi. Tag tersebut menandai kondisi awal dan tidak menandakan persetujuan fase 3 dan 4.
+- Periksa riwayat dengan `git log --oneline --decorate` dan perubahan sejak baseline dengan `git diff --stat v2.0.0-alpha.4 HEAD`. Saat serah terima, belum ada remote atau cadangan Git di luar komputer ini.
+- Cabang `develop` direncanakan untuk pengembangan setelah disetujui. Gunakan cabang terpisah `experiment/phaser4` jika eksperimen engine disetujui. Jangan mengunggah repositori tanpa izin pemilik.
+
+**Hasil pemeriksaan setelah pemindahan** — Ketujuh kelompok tes lokal lulus. Di `?demo`, karakter berangkat dari lantai 1, tiba dan duduk di TEKNIS-1 di lantai 2. Pembatalan mengembalikan ketersediaan meja. Pemeriksaan jalur editor berhasil untuk semua meja, pintu masuk dan tangga.
 
 ## Mulai di PC baru
 
-1. Salin seluruh folder V2 atau ekstrak ZIP pengembangan. Buka langsung folder yang berisi `HANDOFF.md`, `index.html`, `js/`, `tests/` dan `vendor/` sebagai workspace Codex. Simpan arsip awal hingga salinan baru teruji.
+1. Salin seluruh folder V2 **termasuk direktori tersembunyi `.git/`** untuk membawa riwayat. Jika memakai ZIP pengembangan, pastikan direktori tersebut ikut diarsipkan. Buka folder yang berisi `HANDOFF.md`, `index.html`, `js/`, `tests/` dan `vendor/` sebagai workspace Codex. Periksa `git log -1 --oneline` dan `git show --no-patch v2.0.0-alpha.4`. Simpan salinan lama hingga salinan baru teruji.
 2. Buka terminal di folder tersebut. Jalankan server lokal dengan Python 3. Di Windows, jika perintah `python` tidak tersedia tetapi peluncur Python terpasang, gunakan `py -3` sebagai gantinya.
 
 ```powershell
@@ -35,14 +43,22 @@ Kode dan aset ikut saat folder disalin. Pengaturan lokal tersimpan per profil br
 
 ## Roadmap yang disepakati
 
-| Tahap | Cakupan | Status |
+| Fase | Cakupan | Status |
 | --- | --- | --- |
 | 1 | Fondasi Phaser, denah, navigasi dan reservasi dasar | Selesai |
 | 2 | Desain karakter dan animasi | Selesai |
 | 3 | Pixel art kantor dan furnitur | Menunggu tinjauan |
 | 4 | Profil, seragam, kustomisasi dan editor admin | Menunggu tinjauan |
-| 5 | Pengujian integrasi dan penggantian GitHub Pages pengembangan | Menunggu persetujuan |
-| 6 | Cloudflare Workers, Durable Objects, WebSocket, WebRTC dan Google Meet | Dibahas paling akhir |
+| 4.5A | Audit Phaser, navigasi, peta Tiled dan kelayakan Phaser 4 + Grid Engine | Menunggu tinjauan 3 dan 4 serta izin mulai |
+| 4.5B | Pemisahan akses data, status aplikasi, UI dan scene | Direncanakan |
+| 4.5C | Penyempurnaan visual, interaksi, aksesibilitas dan performa | Direncanakan |
+| 4.5D | Kontrak komunikasi, zona dan simulasi lokal tanpa koneksi langsung | Direncanakan |
+| 5A–5F | Integrasi, pengujian, publikasi GitHub Pages pengembangan dan evaluasi | Setelah 4.5 dan persetujuan pemilik |
+| 6A–6J | Kehadiran langsung, komunikasi dan rapat | Dibahas paling akhir |
+
+Lihat [cakupan tiap subfase](README.md#tahapan-pengembangan). Pertahankan Phaser 3.90.0 dan navigasi saat ini sampai ada keputusan migrasi berdasarkan hasil perbandingan. Pertahankan 45 ID meja lama, 184 rute denah bawaan, kompatibilitas profil, editor dan kontrak API Google Apps Script. Perubahan parameter API atau kolom Sheets memerlukan persetujuan tersendiri.
+
+**Setiap akhir subfase**, jalankan tes regresi, simpan perubahan subfase dalam commit tersendiri dan laporkan berkas yang berubah, hasil tes, cara uji lokal, asumsi serta kendala. Berhenti dan minta konfirmasi pemilik sebelum melanjutkan. Minta izin terpisah untuk transaksi asli dan publikasi.
 
 ## Peta kode
 
@@ -67,4 +83,4 @@ Pengujian sejauh ini memakai simulasi, respons server tiruan dan emulasi layar s
 
 ## Prompt untuk sesi Codex baru
 
-> Baca HANDOFF.md dan README.md di akar proyek SIREJA V2. Lanjutkan dalam bahasa Indonesia. Jalankan tes lokal, lalu bantu saya meninjau tahap 3 dan 4 di simulasi. Pertahankan ID meja dan kompatibilitas profil. Tunggu persetujuan saya sebelum menguji transaksi asli, mengganti GitHub Pages atau memulai tahap 5. Pembahasan tahap 6 dilakukan paling akhir.
+> Baca HANDOFF.md dan README.md di akar proyek SIREJA V2. Lanjutkan dalam bahasa Indonesia. Periksa status Git dan jalankan tes lokal. Bantu saya meninjau fase 3 dan 4 hanya di simulasi `?demo`. Pertahankan ID meja, rute, profil, editor dan kontrak API lama. Tunggu konfirmasi saya sebelum memulai pengembangan, termasuk fase 4.5A, dan sebelum setiap subfase berikutnya. Jangan menguji transaksi asli atau memublikasikan situs tanpa izin khusus dari saya. Bahas fase 6 paling akhir.

@@ -6,14 +6,60 @@ Kantor virtual 2D dengan Phaser 3.90.0, JavaScript biasa dan aset lokal. Folder 
 
 ## Tahapan pengembangan
 
-| Tahap | Cakupan | Status |
+**Saat ini, pemilik proyek perlu meninjau [fase 3 dan 4 di simulasi](#tinjauan-tahap-3-dan-4).** Pengembangan fase 4.5A belum dimulai. Setiap fase dan subfase memerlukan konfirmasi pemilik sebelum dimulai. Pengujian transaksi asli dan publikasi memerlukan izin tersendiri.
+
+| Fase | Cakupan | Status |
 | --- | --- | --- |
 | 1 | Fondasi Phaser, denah, navigasi, reservasi dasar | Selesai |
 | 2 | Desain karakter dan animasi | Selesai |
 | 3 | Pixel art kantor dan furnitur | Siap ditinjau di simulasi |
 | 4 | Profil, seragam, kustomisasi dan editor admin | Siap ditinjau di simulasi |
-| 5 | Pengujian integrasi dan penggantian GitHub Pages | Menunggu persetujuan setelah peninjauan |
-| 6 | Cloudflare Workers, Durable Objects, WebSocket, WebRTC dan Google Meet | Pembahasan tahap akhir |
+| 4.5 | Modernisasi arsitektur dan visual serta persiapan real-time | Menunggu tinjauan 3 dan 4 serta izin mulai |
+| 5 | Integrasi, pengujian dan publikasi GitHub Pages pengembangan | Setelah 4.5 dan persetujuan pemilik |
+| 6 | Kantor virtual multi-pengguna dan komunikasi langsung | Dibahas paling akhir |
+
+Baseline lokal `v2.0.0-alpha.4` menandai kondisi proyek sebelum revisi roadmap. Lihat [riwayat Git dan panduan pemindahan](HANDOFF.md#riwayat-git). Tutup setiap subfase dengan tes regresi, commit terpisah dan laporan berisi berkas yang berubah, hasil tes, cara uji lokal, asumsi serta kendala. Tunggu konfirmasi pemilik untuk melanjutkan.
+
+### Fase 4.5 — Modernisasi sebelum integrasi
+
+| Subfase | Rencana pekerjaan | Hasil yang akan ditinjau |
+| --- | --- | --- |
+| 4.5A | Audit Phaser 3.90.0, navigasi kustom dan layer Tiled. Evaluasi kompatibilitas Phaser 4 dan Grid Engine di cabang eksperimen terpisah. | Perbandingan performa, akurasi rute, dampak pada editor dan biaya migrasi. Pemilik memutuskan apakah engine perlu diganti. |
+| 4.5B | Pisahkan akses data melalui `OfficeRepository`, `GasSheetsAdapter` dan `MockAdapter`. Gunakan event bus dan penyimpanan status bersama untuk menghubungkan scene dan UI. | Status reservasi terhubung ke denah lewat ID meja. Simulasi tetap lokal, polling berhenti saat tab tersembunyi dan kontrak Apps Script tetap kompatibel. |
+| 4.5C | Tinjau Pixelify Sans dan pixelarticons. Sempurnakan kartu meja, sorotan, kedalaman furnitur dan animasi ringan seperti uap kopi atau LED. | Keterbacaan formulir dan label, interaksi sentuh, performa desktop dan seluler, dukungan `prefers-reduced-motion` dan penghematan render saat tab tersembunyi. |
+| 4.5D | Dokumentasikan `RealtimeMessage`, `VoiceCallService`, event posisi dan reservasi, zona rapat serta interaksi berdasarkan kedekatan. | Kontrak dan simulasi lokal yang dapat diuji tanpa mengaktifkan WebSocket, WebRTC, mikrofon atau kamera. |
+
+Referensi untuk audit 4.5A mencakup [TinyFloor](https://github.com/JittoJoseph/TinyFloor), [tilework](https://github.com/guhcostan/tilework), [Grid Engine](https://github.com/Annoraaq/grid-engine), [SkyOffice](https://github.com/kevinshen56714/SkyOffice), [the-office](https://github.com/ashawareb/the-office), [pixelarticons](https://github.com/halfmage/pixelarticons) dan [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans). Tinjau pola implementasi dan lisensi sebelum mengadopsi aset atau dependensi.
+
+**Patokan regresi** — Pertahankan 45 ID meja lama (16 di lantai 1 dan 29 di lantai 2), 184 rute denah bawaan, animasi dan posisi duduk, editor dua lantai, fasilitas, seragam serta profil V1/V2 hingga 400 karakter. Perubahan parameter Apps Script atau kolom Google Sheets memerlukan persetujuan pemilik.
+
+### Fase 5 — Integrasi dan publikasi
+
+| Subfase | Rencana pekerjaan |
+| --- | --- |
+| 5A | Audit kesesuaian endpoint, parameter, respons Apps Script dan kolom Google Sheets dengan aplikasi. |
+| 5B | Uji login, reservasi, pembatalan dan penyimpanan profil dengan data uji yang disepakati. |
+| 5C | Uji verifikasi lokasi, masa sesi pegawai dan hak akses admin. |
+| 5D | Uji di perangkat fisik, periksa tampilan responsif dan ukur performa. |
+| 5E | Siapkan salinan versi sebelumnya dan langkah pemulihan. Publikasikan ke GitHub Pages pengembangan setelah ada izin khusus. |
+| 5F | Periksa hasil publikasi, evaluasi kendala dan tinjau kebutuhan perbaikan atau pemulihan versi sebelumnya. |
+
+### Fase 6 — Kehadiran dan komunikasi langsung
+
+Rincian teknis berikut akan dibahas setelah fase 5 selesai.
+
+| Subfase | Rencana pekerjaan |
+| --- | --- |
+| 6A | Infrastruktur Cloudflare Workers dan Durable Objects. |
+| 6B | WebSocket dan sinkronisasi status meja. |
+| 6C | Kehadiran pegawai secara langsung. |
+| 6D | Sinkronisasi pergerakan karakter antar pengguna. |
+| 6E | Obrolan teks dan balon percakapan. |
+| 6F | Permintaan dan persetujuan percakapan (*Ask to Talk*). |
+| 6G | Suara berdasarkan jarak dan kontrol mikrofon melalui WebRTC. |
+| 6H | Panggilan video dan berbagi layar. |
+| 6I | Integrasi Google Meet. |
+| 6J | Pengujian beban, keamanan dan evaluasi biaya operasional. |
 
 ## Tinjauan tahap 3 dan 4
 
@@ -118,7 +164,7 @@ Alamat di atas berlaku jika folder ini menjadi akar server. Jika Anda masih mema
 - **B · Cloudflare Workers + Durable Objects.** Disiapkan sebagai arah arsitektur tahap akhir. Belum ada Cloudflare Worker, koneksi WebSocket, obrolan, audio WebRTC atau integrasi Google Meet. Detail dan pelaksanaan ditentukan setelah kantor serta alur reservasi selesai.
 - **Denah.** [plan.js](js/systems/plan.js) membaca salinan Tiled ortogonal berskala 32 px. Koordinat titik dan offset kursi di V2 dalam piksel. Pertahankan ID lama, 16 di lantai 1 dan 29 di lantai 2. Perbarui posisi label atau dekorasi lobi di modul itu jika tata ruang berubah. [colliders.json](maps/colliders.json) memakai urutan offset x, offset y, lebar, tinggi.
 - **Tampilan.** [OfficeScene.js](js/scenes/OfficeScene.js) mengatur kamera, perpindahan dan animasi. [art.js](js/systems/art.js) dan [architecture.js](js/systems/architecture.js) menyimpan ukuran dan contoh. [pack.js](js/systems/pack.js) memuat serta menggabungkan PNG, [studio.js](js/studio.js) mengatur pratinjau.
-- **Tahap berikut.** Uji bersama deployment Apps Script yang dipakai sebelum memindahkan alamat pengembangan. Sampai saat ini pengujian transaksi memakai simulasi dan server tiruan.
+- **Batas pengujian.** Gunakan `?demo` dan respons server tiruan untuk tinjauan lokal. Pengujian terhadap deployment Apps Script asli dijadwalkan pada fase 5 setelah izin pemilik.
 
 ## Pengujian dan paket GitHub Pages
 
@@ -130,7 +176,7 @@ node --test "tests/*.mjs"
 
 Untuk menguji satu bagian, misalnya profil, gunakan `node tests/profile.mjs`. Acuan kompatibilitas tersimpan di [tests/fixtures/](tests/fixtures/). Jangan menghasilkan ulang acuan dari data V2 yang sedang diuji.
 
-Untuk pindah PC, salin **seluruh folder ini**. Skrip di bawah hanya menyiapkan berkas situs publik. Dokumentasi, pengujian dan halaman pindah PC tidak termasuk dalam ZIP publik.
+Untuk pindah PC, salin **seluruh folder ini termasuk direktori tersembunyi `.git/`** agar riwayat tetap tersedia. Skrip di bawah hanya menyiapkan berkas situs publik. Riwayat Git, dokumentasi, pengujian dan halaman pindah PC tidak termasuk dalam ZIP publik.
 
 ```powershell
 python package_pages.py SIREJA-V2-Pages-baru.zip
