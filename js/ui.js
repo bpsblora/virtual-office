@@ -395,6 +395,7 @@ export class OfficeUI {
     $("account").querySelector("span").textContent = user ? "Profil" : "Masuk";
     $("account").ariaLabel = user ? "Profil " + user.name : "Masuk";
     $("account").disabled = $("logout").disabled = !!this.office.pending;
+    if (!this.office.canReadNotes) $("occupant-note").textContent = "";
     if ($("finder").open) this.results(true);
     if ($("detail").open) this.detail();
     if (this.hovered) this.hover(this.hovered);
@@ -490,7 +491,7 @@ export class OfficeUI {
     $("availability").className = state.tone;
     const data = api.ready && api.desks[d.id];
     $("occupant").textContent = data ? [data.n, data.a?.status].filter(Boolean).join(" · ") : "";
-    $("occupant-note").textContent = api.user && data ? noteFor(data.a, d.id, api.day) : "";
+    $("occupant-note").textContent = api.canReadNotes && data ? noteFor(data.a, d.id, api.day) : "";
     $("notice").textContent = this.reloading ? "Sedang memeriksa ketersediaan meja…" : state.notice;
     const b = $("book");
     b.disabled = !!api.pending || !!this.reloading;

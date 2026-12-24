@@ -7,7 +7,7 @@ import { GasSheetsAdapter } from "../js/network/repository.js";
 import { normalizeAvatar, noteFor } from "../js/profile/model.js";
 import { localGas } from "./local-gas.mjs";
 
-const source = readFileSync(process.argv[2] ?? "../backend/fase-5A.1/Code.gs", "utf8");
+const source = readFileSync(process.argv[2] ?? "../backend/fase-5B.1/Code.gs", "utf8");
 const coords = { lat: 0, lng: 0 };
 const client = () => new Office(false, () => {});
 const adapter = new GasSheetsAdapter();
@@ -128,7 +128,7 @@ test("Reservasi ganda tidak dibatalkan otomatis, pemanggilan lama V1 tetap terba
   assert.equal(tables.reservasi[1][4], "batal");
 });
 
-test("Profil, catatan dan status tersimpan lalu terbaca ulang oleh pemilik dan klien lain", async (t) => {
+test("Catatan hanya tersedia untuk pegawai, hilang saat batal dan tidak kembali saat pesan ulang", async () => {
   const { day, tables } = setup();
   const user = client(), desk = "teknis-7";
   await user.login(token);
@@ -140,23 +140,74 @@ test("Profil, catatan dan status tersimpan lalu terbaca ulang oleh pemilik dan k
   const saved = tables.pegawai[1][2];
   assert(saved.length > 0 && saved.length <= 400);
   assert.equal(tables.pegawai[2][2], "");
-  const snapshot = await adapter.getDesks();
+  const guest = await adapter.getDesks();
+  assert.equal(guest.desks[desk].a.status, profile.status);
+  assert(!Object.hasOwn(guest.desks[desk].a, "note"));
+  await assert.rejects(adapter.getDesks("invalid"), (e) => e.authRequired);
+  const snapshot = await adapter.getDesks(second);
   assert.deepEqual(normalizeAvatar(snapshot.desks[desk].a), profile);
+  assert(!JSON.stringify(await adapter.getDesks()).includes(note.text));
   assert(!JSON.stringify(snapshot).includes(token));
   user.logout();
+  assert(!user.desks[desk].a.note);
   await user.login(token);
   assert.deepEqual(user.avatar, profile);
   assert.equal(noteFor(user.avatar, desk, day), note.text);
   await user.book("cancel", desk);
+  const cleared = tables.pegawai[1][2];
+  assert(!JSON.parse(cleared).note);
+  assert.equal(JSON.parse(cleared).status, profile.status);
   await user.book("reserve", "ipds-6");
   assert.equal(noteFor(user.avatar, user.mine, day), "");
   const moved = (await adapter.getDesks()).desks[user.mine].a;
   assert.equal(noteFor(moved, user.mine, day), "");
-  if (moved.note?.text === note.text) {
-    t.diagnostic("Perhatian: GET tanpa token masih menyertakan catatan meja lama setelah pindah meja.");
-  }
+  assert(!moved.note);
+  assert(!(await adapter.getDesks(second)).desks[user.mine].a.note);
   await assert.rejects(user.saveAvatar(profile), /Reservasi berubah/);
-  assert.equal(tables.pegawai[1][2], saved);
+  assert.equal(tables.pegawai[1][2], cleared);
+  await user.book("cancel", user.mine);
+  await user.book("reserve", desk);
+  assert(!(await adapter.getDesks(second)).desks[desk].a.note);
+});
+
+test("Server menolak catatan salah pemilik, meja, tanggal, panjang dan kepemilikan ganda", async () => {
+  const { day, tables, request } = setup();
+  const desk = "ipds-6";
+  const note = { desk, day, text: "Uji akses" };
+  const save = (who, value) => adapter.saveAvatar({ token: who, packed: { note: value } });
+  await assert.rejects(save(token, note), /Reservasi berubah/);
+  await reserve(token, desk);
+  await assert.rejects(save(second, note), /Reservasi berubah/);
+  for (const change of [{ desk: "tu-2" }, { day: "2000-01-01" }, { text: "x".repeat(49) }]) {
+    await assert.rejects(save(token, { ...note, ...change }), /Reservasi berubah/);
+  }
+  assert.equal(tables.pegawai[1][2], "");
+  assert.equal(tables.pegawai[2][2], "");
+  await save(token, note);
+  const conflict = request("POST", JSON.stringify({ a: "reserve", token: second, desk, ...coords }));
+  assert(!conflict.ok && !JSON.stringify(conflict).includes(note.text));
+  tables.reservasi.push([...tables.reservasi[1]]);
+  await assert.rejects(save(token, note), /Reservasi berubah/);
+  assert(!(await adapter.getDesks(second)).desks[desk].a.note);
+  assert(!(await adapter.login(token)).avatar.note);
+});
+
+test("Catatan lama disaring saat baca dan sesi yang kehilangan akses dibersihkan", async () => {
+  const { day, tables } = setup();
+  const desk = "teknis-2", viewer = client();
+  await reserve(token, desk);
+  await viewer.login(second);
+  for (const note of [{ desk, day: "2000-01-01", text: "lama" }, { desk: "tu-1", day, text: "lain" }]) {
+    tables.pegawai[1][2] = JSON.stringify({ note });
+    assert(!(await adapter.login(token)).avatar.note);
+    assert(!(await adapter.getDesks(second)).desks[desk].a.note);
+  }
+  tables.pegawai[1][2] = JSON.stringify({ note: { desk, day, text: "baru" } });
+  await viewer.read();
+  assert.equal(viewer.desks[desk].a.note.text, "baru");
+  tables.pegawai[2][0] = "";
+  await viewer.read();
+  assert(!viewer.user && !viewer.token && !viewer.desks[desk].a.note);
 });
 
 test("Batas JSON profil 400 karakter dan penolakan token tidak mengubah data", async () => {

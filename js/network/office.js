@@ -4,6 +4,11 @@ import { GasSheetsAdapter, MockAdapter, today } from "./repository.js";
 export { today } from "./repository.js";
 
 const sessionKey = "sireja.v2.session";
+function removeNotes(desks) {
+  for (const desk of Object.values(desks)) {
+    if (desk.a?.note) delete desk.a.note;
+  }
+}
 function locate() {
   return new Promise((resolve, reject) => {
     if (!navigator.geolocation) return reject(Error("Lokasi tidak tersedia di perangkat ini."));
@@ -41,6 +46,9 @@ export class Office {
   get ready() {
     return this.state === "ready" && this.day === today();
   }
+  get canReadNotes() {
+    return !!this.user && this.until > Date.now() && (this.demo || this.deskNotes);
+  }
   async start() {
     const refresh = () => {
       if (this.user && Date.now() >= this.until) this.logout();
@@ -72,7 +80,9 @@ export class Office {
     if (!result.id || until <= Date.now()) throw Error("Sesi atau identitas pegawai tidak valid.");
     if (!this.demo) sessionStorage.setItem(sessionKey, JSON.stringify({ token, until }));
     const raw = (this.demo && this.lastDemo) || result.avatar;
+    this.deskNotes = result.deskNotes === true;
     this.avatar = raw ? normalizeAvatar(raw, this.model) : null;
+    if (!this.demo && !this.deskNotes && this.avatar) delete this.avatar.note;
     this.token = token;
     this.until = until;
     this.user = { id: result.id, name: result.nama };
@@ -80,6 +90,9 @@ export class Office {
   }
   logout() {
     this.loginVersion++;
+    this.version++;
+    this.deskNotes = false;
+    removeNotes(this.desks);
     if (!this.demo) {
       try {
         sessionStorage.removeItem(sessionKey);
@@ -93,17 +106,25 @@ export class Office {
     if (!data.desks || !data.tgl || data.tgl !== today()) throw Error("Data hari ini belum tersedia.");
     this.day = data.tgl;
     this.desks = data.desks;
+    if (!this.canReadNotes) removeNotes(this.desks);
+    if (this.avatar) {
+      const note = this.desks[this.mine]?.a?.note;
+      if (note && note.day === this.day && note.desk === this.mine) this.avatar.note = note;
+      else delete this.avatar.note;
+    }
     this.state = "ready";
   }
   async read() {
     if (this.pending) return;
     const version = ++this.version;
     try {
-      const data = await this.repository.getDesks();
+      const data = await this.repository.getDesks(this.canReadNotes ? this.token : undefined);
       if (version !== this.version) return;
+      if (this.user && this.until <= Date.now()) this.logout();
       this.apply(data);
-    } catch {
+    } catch (error) {
       if (version !== this.version) return;
+      if (error.authRequired) this.logout();
       this.state = "offline";
     }
     this.change();
@@ -116,6 +137,7 @@ export class Office {
       throw Error("Silakan masuk kembali.");
     }
     const next = normalizeAvatar(draft, this.model);
+    if (next.note && !this.canReadNotes) throw Error("Server belum mendukung catatan khusus pegawai.");
     if (next.note && (!this.ready || !this.mine || next.note.desk !== this.mine || next.note.day !== today()))
       throw Error("Reservasi berubah. Periksa catatan meja.");
     const packed = packAvatar(next);
@@ -161,6 +183,7 @@ export class Office {
       const data = reserve
         ? await this.repository.createReservation(payload)
         : await this.repository.cancelReservation(payload);
+      if (this.user !== user || this.until <= Date.now()) throw Error("Sesi berubah. Silakan masuk kembali.");
       this.apply(data);
     } catch (error) {
       if (sent) this.state = "offline";

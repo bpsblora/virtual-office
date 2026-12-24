@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import { localGas } from "./local-gas.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright-core");
-const backend = localGas(readFileSync(process.argv[2] ?? "../backend/fase-5A.1/Code.gs", "utf8"));
+const backend = localGas(readFileSync(process.argv[2] ?? "../backend/fase-5B.1/Code.gs", "utf8"));
 const origin = "http://127.0.0.1:43117";
 const errors = [];
 const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--disable-background-networking"] });
@@ -65,7 +65,34 @@ try {
   await activity();
   assert.equal(await page.inputValue("#office-status"), "Fokus Kerja");
   assert.equal(await page.inputValue("#desk-note"), "Uji lokal");
-  await click("pf-cancel");
+  await click("logout");
+  await page.reload();
+  const openDesk = async () => {
+    await click("search");
+    await page.fill("#query", "ipds-6");
+    await page.locator('[data-desk="ipds-6"]').click();
+    await page.locator("#detail").waitFor();
+  };
+  const signIn = async (token) => {
+    await click("account");
+    await page.fill("#token", token);
+    await click("sign-in");
+    await page.locator("#account span").filter({ hasText: "Profil" }).waitFor();
+  };
+  await page.getByText(/16 dari 17 tersedia/).first().waitFor();
+  await openDesk();
+  assert.equal(await page.textContent("#occupant-note"), "");
+  await page.keyboard.press("Escape");
+  await signIn("contoh-b");
+  await openDesk();
+  await page.locator("#occupant-note").filter({ hasText: "Uji lokal" }).waitFor();
+  await page.keyboard.press("Escape");
+  await click("account");
+  await click("logout");
+  assert.equal(await page.textContent("#occupant-note"), "");
+  assert.equal(await page.inputValue("#desk-note"), "");
+  await signIn("contoh-a");
+  await mine();
   await click("my-desk");
   await click("book");
   await click("keep");

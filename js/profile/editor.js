@@ -527,10 +527,12 @@ export function initProfile(ui) {
   }
 
   function noteFields() {
-    const valid = desk && desk === office.mine && day === today() && office.ready;
+    const valid = office.canReadNotes && desk && desk === office.mine && day === today() && office.ready;
     note.disabled = !valid || !!office.pending;
-    $("note-hint").textContent = valid
-      ? "Terlihat di meja " + desk.toUpperCase() + " hari ini. Hindari informasi pribadi."
+    $("note-hint").textContent = !office.canReadNotes
+      ? "Catatan belum tersedia. Server perlu mendukung akses khusus pegawai."
+      : valid
+      ? "Terlihat oleh pegawai yang masuk di meja " + desk.toUpperCase() + " hari ini. Hindari informasi pribadi."
       : desk
         ? "Data meja berubah atau belum tersedia. Buka ulang profil untuk memeriksa."
         : "Pesan meja untuk menulis catatan hari ini.";
@@ -620,11 +622,13 @@ export function initProfile(ui) {
         portraitKey = key;
       }
     }
-    if (!dialog.open) return;
     if (!office.user) {
-      dialog.close();
+      note.value = "";
+      if (draft) delete draft.note;
+      if (dialog.open) dialog.close();
       return;
     }
+    if (!dialog.open) return;
     $("identity").textContent =
       office.user.name + (office.ready && office.mine ? " · " + office.mine.toUpperCase() : "");
     noteFields();

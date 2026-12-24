@@ -12,7 +12,11 @@ async function request(data, signal) {
   });
   if (!response.ok) throw Error("Server tidak dapat dihubungi.");
   const result = await response.json();
-  if (!result.ok) throw Error(result.msg || "Permintaan ditolak server.");
+  if (!result.ok) {
+    const error = Error(result.msg || "Permintaan ditolak server.");
+    if (result.authRequired === true) error.authRequired = true;
+    throw error;
+  }
   return result;
 }
 export async function layoutLogin(username, password) {
@@ -52,7 +56,7 @@ export class OfficeRepository {
 }
 
 export class GasSheetsAdapter extends OfficeRepository {
-  getDesks() { return request(); }
+  getDesks(token) { return request(token ? { a: "desks", token } : undefined); }
   login(token, signal) { return request({ a: "login", token }, signal); }
   createReservation({ token, desk, coords }) {
     return request({ a: "reserve", token, desk, ...coords });

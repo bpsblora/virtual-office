@@ -2,6 +2,8 @@
 
 25 Desember 2026 WIB · SIREJA V2 pada `951f463` · Backend lokal fase 5A.1
 
+Catatan lanjutan — [Fase 5B.1](fase-5B.1.md) memperbaiki temuan ini secara lokal. Skrip uji saat ini memakai `../backend/fase-5B.1/Code.gs`. Hasil berikut mendokumentasikan kondisi pada commit `1c51c8b`.
+
 **Hasil** — Tujuh kelompok uji integrasi, alur utama di Chrome dan sembilan kelompok regresi lulus. Ada satu temuan privasi yang perlu ditangani sebelum menggunakan data asli. Deployment Google dan spreadsheet aktif belum diuji.
 
 ## Temuan privasi pada catatan

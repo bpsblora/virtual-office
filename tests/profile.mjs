@@ -84,7 +84,9 @@ globalThis.fetch = async (_, options) => {
   if (!data.a) return Response.json({ ok: true, tgl: day, desks: { [id]: { id: "test", n: "Nama" } } });
   assert.equal(data.token, "dummy");
   if (data.a === "login")
-    return Response.json({ ok: true, id: "test", nama: "Nama", avatar: packLegacy(older) });
+    return Response.json({ ok: true, deskNotes: true, id: "test", nama: "Nama", avatar: packLegacy(older) });
+  if (data.a === "desks")
+    return Response.json({ ok: true, tgl: day, desks: { [id]: { id: "test", n: "Nama" } } });
   assert.equal(data.a, "avatar");
   submitted = data.avatar;
   return Response.json(deny ? { ok: false, msg: "Ditolak" } : { ok: true });
@@ -108,4 +110,28 @@ const stale = api.saveAvatar(older);
 api.logout();
 await assert.rejects(stale, /Sesi/);
 assert.equal(api.avatar, null);
+assert(!api.desks[id].a.note);
+
+// An older deployment must not accept a new note via this client.
+globalThis.fetch = async (_, options) => {
+  const data = JSON.parse(options.body || "{}");
+  if (data.a === "login") return Response.json({ ok: true, id: "test", nama: "Uji", avatar: next });
+  assert(!data.a);
+  return Response.json({ ok: true, tgl: day, desks: { [id]: { id: "test", a: next } } });
+};
+await api.login("dummy");
+await api.read();
+assert(!api.canReadNotes && !api.avatar.note && !api.desks[id].a.note);
+await assert.rejects(api.saveAvatar(next), /belum mendukung/);
+
+// A member snapshot in flight must not repopulate the guest view after logout.
+let finish;
+api.repository.login = async () => ({ id: "test", nama: "Uji", deskNotes: true });
+api.repository.getDesks = () => new Promise((resolve) => { finish = resolve; });
+await api.login("dummy");
+const delayed = api.read();
+api.logout();
+finish({ tgl: day, desks: { [id]: { id: "test", a: next } } });
+await delayed;
+assert(!api.user && !api.desks[id].a.note);
 console.log("Profil V1 dan V2, 21 kombinasi seragam, catatan, simulasi, simpan dan sesi lolos.");
