@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { review } from "./review.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const lab = resolve(process.argv[2], "node_modules");
@@ -17,7 +18,8 @@ const engines = [
 ];
 console.log("Chrome", chrome.version(), "Grid Engine bytes", statSync(grid).size);
 try {
-  for (const engine of engines) {
+  const reviewOnly = process.argv.includes("--review");
+  for (const engine of reviewOnly ? engines.slice(0, 1) : engines) {
     const page = await chrome.newPage({ viewport: { width: 1280, height: 720 }, serviceWorkers: "block" });
     const errors = new Set();
     page.on("pageerror", e => errors.add(e.message));
@@ -57,6 +59,7 @@ try {
       await page.getByText(/Jalur ke semua meja/).waitFor({ timeout: 30000 });
       await click("#ed-close");
       result.steps.push("worker");
+      if (reviewOnly) await review(page, result.steps, resolve(lab, ".."));
     } catch (e) { errors.add(e.message.slice(0, 210)); }
     if (engine !== engines[0]) {
       try {

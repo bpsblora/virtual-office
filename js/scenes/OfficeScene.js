@@ -1,3 +1,4 @@
+import { addAccents, outline } from "./details.js";
 import { loungeAt, approach } from "../systems/seats.js";
 import { Wardrobe } from "../profile/wardrobe.js";
 import { background } from "./floor.js";
@@ -36,6 +37,11 @@ export class OfficeScene extends Phaser.Scene {
     this.bodyContext = body.getContext("2d");
     this.bodyContext.translate(8, 4);
     this.textures.addCanvas("stride", body);
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const syncMotion = () => { this.reduceMotion = motion.matches; };
+    syncMotion();
+    motion.addEventListener("change", syncMotion);
+    this.events.once("shutdown", () => motion.removeEventListener("change", syncMotion));
     this.controls = bindInput(this);
     this.events.once("shutdown", () => this.controls.destroy());
     // The reservation bar also changes stage height when text wraps or the device rotates.
@@ -83,6 +89,7 @@ export class OfficeScene extends Phaser.Scene {
     ctx.clearRect(0, 0, src.width, src.height);
     ctx.drawImage(sheet, 0, 0);
     this.pack.supplied.add(key);
+    (this.previewKeys ??= new Set()).add(key);
     this.pack.locked.delete(key);
     if (key === "idle" || key === "stand") this.previewStand = key === "stand";
     this.textures.get(key).refresh();
@@ -109,7 +116,6 @@ export class OfficeScene extends Phaser.Scene {
     this.bookingTrip = null;
     this.sittingSince = null;
     this.rise = null;
-    this.reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
     this.waitRelease = false;
     this.children.removeAll(true);
     this.backdrop = null;
@@ -128,6 +134,9 @@ export class OfficeScene extends Phaser.Scene {
       image.setDepth(o.y + (o.key.startsWith("kursi_") ? -10 : 4));
     }
     this.backrest = this.add.image(0, 0, "kursi_S").setCrop(0, 20, 48, 30).setVisible(false);
+    this.accents = addAccents(this);
+    this.outline = this.add.graphics().setDepth(4999);
+    this.pointed = null;
     this.markers = this.add.graphics().setDepth(5000);
     this.guests = this.add.group();
     this.trail = this.add.graphics().setDepth(0);
@@ -271,7 +280,8 @@ export class OfficeScene extends Phaser.Scene {
     cam.centerOn(this.target.x, this.target.y);
     this.bus.emit("view:changed", {
       screen: this.project, avatar: this.screen(this.avatar), scaleY: this.avatar.scaleY,
-      seated: !!this.seated, zoom: cam.zoom, width: this.scale.width, height: this.scale.height,
+      seated: !!this.seated, desk: this.seated?.id ? this.seated : null,
+      zoom: cam.zoom, width: this.scale.width, height: this.scale.height,
       follow: this.follow, fit: this.fit,
     });
   }
@@ -292,6 +302,10 @@ export class OfficeScene extends Phaser.Scene {
     const d = o && this.deskUnder(o);
     const lounge = o && !d && loungeAt(this.map, o.x, o.y);
     this.game.canvas.style.cursor = d || lounge ? "pointer" : "grab";
+    if (this.pointed === d) return;
+    this.pointed = d;
+    const item = d && this.map.furniture.find(o => o.desk === d && o.key === d.key);
+    outline(this.outline, item?.boxes);
     this.bus.emit("desk:hover", d);
   }
   deskUnder(o) {
@@ -309,7 +323,7 @@ export class OfficeScene extends Phaser.Scene {
   tap(p) {
     const o = this.world(p),
       m = this.map;
-    this.bus.emit("desk:hover", null);
+    this.hover(null);
     // Keep small status dots selectable on touch screens and when zoomed out.
     let d = this.deskUnder(o);
     if (!d) {
@@ -508,7 +522,8 @@ export class OfficeScene extends Phaser.Scene {
     }
   }
   update(time, delta) {
-    if (this.editing) return;
+    if (this.editing || document.hidden) return;
+    this.accents(time);
     const p = this.position,
       x = p.x,
       y = p.y;

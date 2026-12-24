@@ -33,6 +33,11 @@ for (const file of files) {
   if (file.endsWith(".html"))
     for (const [, ref] of text.matchAll(/\b(?:src|href)=["']([^"']+)["']/g)) check(file, ref);
 }
+for (const file of files) {
+  if (!file.endsWith(".css")) continue;
+  for (const [, ref] of read(file).matchAll(/url\(["']?([^"')]+)["']?\)/g))
+    if (!ref.startsWith("data:")) check(file, ref);
+}
 const pack = JSON.parse(read("assets/pack.json"));
 for (const group of [pack.office, pack.character, pack.portraits, ...Object.values(pack.variants)]) {
   for (const ref of Object.values(group).flat()) check("assets/pack.json", ref);

@@ -1,4 +1,33 @@
 /* Office shell. Keep asset, profile and layout studio controls independent. */
+@font-face {
+  font-family: "Pixelify Sans";
+  font-weight: 700;
+  font-display: swap;
+  src: url("../vendor/pixel-ui/PixelifySans-Bold.woff2") format("woff2");
+}
+.wordmark,
+#detail #desk-title {
+  font-family: "Pixelify Sans", monospace;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.wordmark {
+  font-size: 1.12em;
+  line-height: 1;
+}
+.camera-tools #follow { --symbol: url("../vendor/pixel-ui/target.svg"); }
+.camera-tools #overview { --symbol: url("../vendor/pixel-ui/map.svg"); }
+.camera-tools #plus { --symbol: url("../vendor/pixel-ui/plus.svg"); }
+.camera-tools #minus { --symbol: url("../vendor/pixel-ui/minus.svg"); }
+@supports (mask-image: url("")) {
+  .camera-tools i {
+    background: currentColor;
+    mask: var(--symbol) center / 24px 24px no-repeat;
+    width: 24px;
+    height: 24px;
+  }
+  .camera-tools i svg { display: none; }
+}
 .office {
   --green: #096950;
   --shadow: 0 8px 26px #15382e1a, 0 2px 5px #173a3024;
@@ -450,7 +479,16 @@
   width: 68px;
   height: 68px;
   flex-shrink: 0;
+  border: 1px solid #badbcc;
+  background-color: #e4f4eb;
+  background-image:
+    linear-gradient(90deg, #0b71460c 1px, transparent 1px),
+    linear-gradient(#0b71460c 1px, transparent 1px);
+  background-size: 12px 12px;
+  box-shadow: 0 3px 0 #c4e1d3;
 }
+#detail:has(.busy) .desk-icon { background-color: #fff1dd; border-color: #f4d6ab; box-shadow: 0 3px 0 #f4d6ab; }
+#detail:has(.mine) .desk-icon { background-color: #e5efff; border-color: #bed7f8; box-shadow: 0 3px 0 #bed7f8; }
 #desk-preview {
   width: 68px;
 }
@@ -462,9 +500,37 @@
   font-size: 13px;
 }
 #desk-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
   font-size: 13px;
-  padding: 0 0 12px;
-  border-bottom: 1px solid var(--line);
+  margin-bottom: 14px;
+}
+#desk-tools:empty {
+  display: none;
+}
+#desk-tools span {
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: #eaf5f0;
+  border: 1px solid #cfe6dc;
+}
+@media (max-width: 480px) {
+  #detail .desk-heading {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 7px 14px;
+  }
+  #detail .desk-heading .desk-icon {
+    grid-row: span 2;
+    display: grid;
+  }
+  #detail #availability {
+    margin: 0;
+    justify-self: start;
+  }
+  #detail #desk-title { overflow-wrap: anywhere; }
+  #detail .actions button { min-width: 0; }
 }
 #occupant {
   font-weight: 650;

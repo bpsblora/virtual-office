@@ -16,6 +16,9 @@ def public_files():
         "maps/layout.json",
         "index.html", "aset.html", "karakter.html", "assets/logo.svg", "assets/pack.json",
         "vendor/phaser.min.js", "vendor/LICENSE.md",
+        "vendor/pixel-ui/PixelifySans-Bold.woff2", "vendor/pixel-ui/OFL.txt",
+        "vendor/pixel-ui/LICENSE-icons.txt", "vendor/pixel-ui/map.svg",
+        "vendor/pixel-ui/target.svg", "vendor/pixel-ui/plus.svg", "vendor/pixel-ui/minus.svg",
         "maps/lantai1.json", "maps/lantai2.json", "maps/colliders.json",
     ):
         yield ROOT / file

@@ -17,7 +17,7 @@
     <header>
       <div class="brand">
         <img src="./assets/logo.svg" alt="" width="38" height="38" />
-        <div>SIREJA<small>Kantor virtual</small></div>
+        <div><span class="wordmark">SIREJA</span><small>Kantor virtual</small></div>
         <span id="mode-badge" hidden>Simulasi</span>
       </div>
       <button id="search" aria-label="Cari meja, ruang, atau pegawai" class="search">
@@ -119,9 +119,9 @@
           <h2 id="desk-title"></h2>
           <p id="room-name"></p>
         </div>
-        <strong id="availability"></strong>
+        <strong id="availability" aria-live="polite"></strong>
       </div>
-      <p id="desk-tools"></p>
+      <div id="desk-tools" aria-label="Fasilitas meja"></div>
       <div id="occupant"></div>
       <p id="occupant-note"></p>
       <p id="notice"></p>

@@ -353,7 +353,14 @@ export class OfficeUI {
       }
       place(pin, s.x, s.y, show);
     }
-    place(this.self, p.x, headY - 5, !view.fit);
+    let pinY = headY - 5;
+    if (view.desk) {
+      const at = view.screen(view.desk);
+      const markerY = at.y - (view.desk.key.startsWith("kubikel") ? 4 : 30) * view.zoom;
+      if (Math.abs(at.x - p.x) < 50 && Math.abs(markerY - (pinY - 12)) < 16 + 8 * view.zoom)
+        pinY = Math.min(pinY, markerY - 10 * view.zoom - 6);
+    }
+    place(this.self, p.x, pinY, !view.fit);
     for (const [id, on] of [
       ["follow", view.follow],
       ["overview", view.fit],
@@ -474,7 +481,11 @@ export class OfficeUI {
       state = deskState(api, d);
     $("desk-title").textContent = d.id.toUpperCase();
     $("room-name").textContent = describe(d);
-    $("desk-tools").textContent = facilities(d);
+    $("desk-tools").replaceChildren(...(d.tools || []).map(key => {
+      const tag = document.createElement("span");
+      tag.textContent = tools[key];
+      return tag;
+    }));
     $("availability").textContent = state.label;
     $("availability").className = state.tone;
     const data = api.ready && api.desks[d.id];
