@@ -38,7 +38,19 @@ const friendly = (e) =>
     : e.message;
 
 export class OfficeUI {
-  constructor(plans, office) {
+  constructor(plans, pack, office, bus) {
+    this.pack = pack;
+    this.bus = bus;
+    bus.on({
+      "scene:ready": () => this.ready(),
+      "office:changed": () => this.update(),
+      "floor:changed": map => this.floor(map),
+      "view:changed": view => this.track(view),
+      "desk:hover": desk => this.hover(desk),
+      "desk:selected": desk => this.select(desk),
+      "avatar:arrived": id => this.toast("Tiba di " + id.toUpperCase()),
+      "notice": text => this.toast(text),
+    });
     this.office = office;
     this.desks = plans.flatMap((m) => m.desks);
     this.pins = [];
@@ -62,20 +74,19 @@ export class OfficeUI {
       $("demo-link").textContent = "Kembali ke kantor dengan data server";
     } else $("login-info").textContent = "Gunakan token pegawai Anda untuk memesan meja dan mengatur profil.";
   }
-  ready(scene) {
-    this.scene = scene;
+  ready() {
     $("admin-open").disabled = false;
     $("load").hidden = true;
     for (const button of document.querySelectorAll("[data-floor]"))
       button.onclick = () => {
         const floor = Number(button.dataset.floor);
-        if (scene.map.floor !== floor) scene.enter(floor);
+        if (this.map.floor !== floor) this.bus.emit("floor:request", floor);
       };
-    $("overview").onclick = () => scene.overview();
-    $("follow").onclick = () => scene.center();
-    $("plus").onclick = () => scene.zoom(1.3);
-    $("minus").onclick = () => scene.zoom(1 / 1.3);
-    welcome($("welcome-art"), scene.pack.art);
+    $("overview").onclick = () => this.bus.emit("camera:overview");
+    $("follow").onclick = () => this.bus.emit("camera:center");
+    $("plus").onclick = () => this.bus.emit("camera:zoom", 1.3);
+    $("minus").onclick = () => this.bus.emit("camera:zoom", 1 / 1.3);
+    welcome($("welcome-art"), this.pack.art);
     $("count").onclick = $("finder-retry").onclick = () => this.reloadDesks();
     $("help").onclick = $("guide-open").onclick = () => $("guide").showModal();
     $("more-menu").addEventListener(
@@ -100,7 +111,7 @@ export class OfficeUI {
     for (const id of ["query", "level", "free"]) $(id).oninput = () => this.results();
     $("go-desk").onclick = () => {
       $("detail").close();
-      scene.visit(this.selected);
+      this.bus.emit("desk:visit", this.selected);
     };
     $("my-desk").onclick = () => {
       const d = this.office.ready && this.desks.find((o) => o.id === this.office.mine);
@@ -308,12 +319,12 @@ export class OfficeUI {
     $("res-meta").textContent = mine ? "Meja saya · " + mine.room : date;
     $("my-desk").querySelector("span").textContent = mine ? "Meja saya" : "Cari meja";
     $("my-desk").disabled = !!api.pending;
-    if (this.scene) paintDesk($("desk-pixel"), this.scene.pack.art, mine?.key || "meja_S");
+    paintDesk($("desk-pixel"), this.pack.art, mine?.key || "meja_S");
   }
-  track(scene) {
-    const p = scene.screen(scene.avatar);
-    const headY = p.y - (scene.seated ? 49 : 59) * scene.avatar.scaleY * scene.camera.zoom;
-    const { width, height } = scene.scale;
+  track(view) {
+    const p = view.avatar;
+    const headY = p.y - (view.seated ? 49 : 59) * view.scaleY * view.zoom;
+    const { width, height } = view;
     function place(pin, x, y, show) {
       x = Math.round(x);
       y = Math.round(y);
@@ -326,7 +337,7 @@ export class OfficeUI {
     }
     for (let i = 0; i < this.pins.length; i++) {
       const pin = this.pins[i],
-        s = scene.screen(pin);
+        s = view.screen(pin);
       let show =
         s.x > 44 &&
         s.x < width - 44 &&
@@ -342,19 +353,19 @@ export class OfficeUI {
       }
       place(pin, s.x, s.y, show);
     }
-    place(this.self, p.x, headY - 5, !scene.fit);
+    place(this.self, p.x, headY - 5, !view.fit);
     for (const [id, on] of [
-      ["follow", scene.follow],
-      ["overview", scene.fit],
+      ["follow", view.follow],
+      ["overview", view.fit],
     ]) {
       if ($(id).getAttribute("aria-pressed") !== String(on)) $(id).setAttribute("aria-pressed", String(on));
     }
     if (this.hovered) {
-      const at = scene.screen(this.hovered);
+      const at = view.screen(this.hovered);
       place(
         this.hoverPin,
         Math.max(95, Math.min(width - 95, at.x)),
-        at.y - 44 * scene.camera.zoom,
+        at.y - 44 * view.zoom,
         at.y > 70,
       );
     }
@@ -369,7 +380,6 @@ export class OfficeUI {
     if (d) label($("hover"), d.id.toUpperCase() + " · " + this.status(d));
   }
   update() {
-    this.scene?.refresh();
     this.editor?.sync();
     if (this.self) this.self.el.textContent = this.office.avatar?.status || "Anda";
     this.count();
@@ -425,7 +435,7 @@ export class OfficeUI {
       picture.width = 128;
       picture.height = 128;
       picture.setAttribute("aria-hidden", "true");
-      paintDesk(picture, this.scene.pack.art, d.key);
+      paintDesk(picture, this.pack.art, d.key);
       b.append(picture, info, tag);
       b.onclick = () => {
         this.lastScroll = list.scrollTop;
@@ -454,7 +464,7 @@ export class OfficeUI {
     this.selected = d;
     $("back-results").hidden = !fromSearch;
     $("book-error").textContent = "";
-    paintDesk($("desk-preview"), this.scene.pack.art, d.key);
+    paintDesk($("desk-preview"), this.pack.art, d.key);
     this.detail();
     if (!$("detail").open) $("detail").showModal();
   }
@@ -516,7 +526,7 @@ export class OfficeUI {
       await api.book(action, d.id);
       if (this.selected === d && $("detail").open) {
         $("detail").close();
-        if (action === "reserve") this.scene.visit(d);
+        if (action === "reserve") this.bus.emit("desk:visit", d);
       }
       this.toast(
         d.id.toUpperCase() + (action === "reserve" ? " berhasil dipesan" : " · Reservasi dibatalkan"),

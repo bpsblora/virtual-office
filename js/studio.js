@@ -152,8 +152,8 @@ export function initStudio(ui, pack, colliders) {
     }
   };
   trial.onclick = () => {
-    if (!ui.scene) return;
-    ui.scene.tryAsset(key, sheet);
+    if (!ui.map) return;
+    ui.bus.emit("asset:preview", { key, sheet });
     dialog.close();
     ui.toast("Pratinjau aktif sampai halaman dimuat ulang.");
   };

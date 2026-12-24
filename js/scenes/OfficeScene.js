@@ -12,12 +12,12 @@ const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const rowFor = (dx, dy) => (Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 1) : dy > 0 ? 0 : 3);
 const floorColor = { 1: "#84bf86", 2: "#a9c2cb" };
 export class OfficeScene extends Phaser.Scene {
-  constructor(plans, pack, office, ui) {
+  constructor(plans, pack, office, bus) {
     super("office");
     this.plans = plans;
     this.pack = pack;
     this.office = office;
-    this.ui = ui;
+    this.bus = bus;
     this.vector = { x: 0, y: 0 };
     this.target = { x: 0, y: 0 };
     this.path = [];
@@ -48,8 +48,24 @@ export class OfficeScene extends Phaser.Scene {
     this.events.once("shutdown", () => observer.disconnect());
     this.scale.on("resize", this.resize, this);
     this.events.once("shutdown", () => this.scale.off("resize", this.resize, this));
+    const unsubscribe = this.bus.on({
+      "office:changed": () => this.refresh(),
+      "floor:request": floor => this.enter(floor),
+      "camera:overview": () => this.overview(),
+      "camera:center": () => this.center(),
+      "camera:zoom": factor => this.zoom(factor),
+      "desk:visit": desk => this.visit(desk),
+      "asset:preview": ({ key, sheet }) => this.tryAsset(key, sheet),
+      "editor:active": active => { this.editing = active; },
+      "layout:applied": ({ plans, floor }) => {
+        this.plans = plans;
+        this.enter(floor);
+      },
+    });
+    this.events.once("shutdown", unsubscribe);
+    this.project = point => this.screen(point);
     this.enter(1);
-    this.ui.ready(this);
+    this.bus.emit("scene:ready");
   }
   register(key, sheet) {
     const texture = this.textures.addCanvas(key, sheet);
@@ -121,7 +137,7 @@ export class OfficeScene extends Phaser.Scene {
       .setOrigin(0.5, 60 / 64)
       .setScale(AVATAR_SCALE);
     this.refresh();
-    this.ui.floor(this.map);
+    this.bus.emit("floor:changed", this.map);
     this.follow = true;
     this.fit = false;
     this.camera.setZoom(this.defaultZoom());
@@ -253,7 +269,11 @@ export class OfficeScene extends Phaser.Scene {
       this.target.y += (p.y - this.target.y) * t;
     }
     cam.centerOn(this.target.x, this.target.y);
-    this.ui.track(this);
+    this.bus.emit("view:changed", {
+      screen: this.project, avatar: this.screen(this.avatar), scaleY: this.avatar.scaleY,
+      seated: !!this.seated, zoom: cam.zoom, width: this.scale.width, height: this.scale.height,
+      follow: this.follow, fit: this.fit,
+    });
   }
   screen(o) {
     return {
@@ -272,7 +292,7 @@ export class OfficeScene extends Phaser.Scene {
     const d = o && this.deskUnder(o);
     const lounge = o && !d && loungeAt(this.map, o.x, o.y);
     this.game.canvas.style.cursor = d || lounge ? "pointer" : "grab";
-    this.ui.hover(d, this);
+    this.bus.emit("desk:hover", d);
   }
   deskUnder(o) {
     const desk = deskAt(this.map, o.x, o.y);
@@ -289,7 +309,7 @@ export class OfficeScene extends Phaser.Scene {
   tap(p) {
     const o = this.world(p),
       m = this.map;
-    this.ui.hover(null, this);
+    this.bus.emit("desk:hover", null);
     // Keep small status dots selectable on touch screens and when zoomed out.
     let d = this.deskUnder(o);
     if (!d) {
@@ -303,7 +323,7 @@ export class OfficeScene extends Phaser.Scene {
       }
     }
     if (d) {
-      this.ui.select(d);
+      this.bus.emit("desk:selected", d);
       return;
     }
     const [a, b, c, y] = m.stairBox;
@@ -318,11 +338,11 @@ export class OfficeScene extends Phaser.Scene {
         return;
       }
       const stand = approach(m, this.position, seat);
-      if (!stand) return this.ui.toast("Akses ke tempat duduk terhalang.");
+      if (!stand) return this.bus.emit("notice", "Akses ke tempat duduk terhalang.");
       this.walk(stand, () => {
         this.row = seat.row;
         this.seated = seat;
-        this.ui.toast("Ketuk tempat duduk lagi untuk berdiri.");
+        this.bus.emit("notice", "Ketuk tempat duduk lagi untuk berdiri.");
       });
       return;
     }
@@ -331,7 +351,7 @@ export class OfficeScene extends Phaser.Scene {
   walk(goal, onArrival = null, tolerance = 18) {
     const path = route(this.map, this.position, goal, tolerance);
     if (!path) {
-      this.ui.toast("Jalur terhalang. Pilih titik lain.");
+      this.bus.emit("notice", "Jalur terhalang. Pilih titik lain.");
       return;
     }
     this.seated = null;
@@ -385,7 +405,7 @@ export class OfficeScene extends Phaser.Scene {
           this.visit(d);
           return;
         }
-        this.ui.toast("Tiba di " + d.id.toUpperCase());
+        this.bus.emit("avatar:arrived", d.id);
       },
       occupied ? 68 : 16,
     );

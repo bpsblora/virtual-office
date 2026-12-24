@@ -1,5 +1,5 @@
 import { $ } from "../ui.js";
-import { layoutLogin } from "../network/office.js";
+import { layoutLogin } from "../network/repository.js";
 import { createStage } from "./stage.js";
 import { openingRange } from "./layout.js";
 import { catalog, turns } from "./orientation.js";
@@ -11,7 +11,7 @@ const names = { desks: "Meja reservasi", furniture: "Furnitur", doors: "Pintu", 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const title = (key) => catalog[key] || "Kursi";
 const copy = (value) => structuredClone(value);
-export function initAdmin(ui, scene, store) {
+export function initAdmin(ui, store) {
   const { demo } = ui.office,
     { model } = store;
   const login = $("admin-login"),
@@ -38,7 +38,7 @@ export function initAdmin(ui, scene, store) {
   }
 
   $("admin-open").onclick = () => {
-    if (!ui.scene || ui.office.pending) return ui.toast("Tunggu proses sebelumnya selesai.");
+    if (!ui.map || ui.office.pending) return ui.toast("Tunggu proses sebelumnya selesai.");
     if (authorized()) return open();
     $("admin-error").textContent = "";
     $("admin-password").value = "";
@@ -209,7 +209,7 @@ export function initAdmin(ui, scene, store) {
   }
   const step = () => Number($("ed-grid").value);
   const snap = (v) => Math.round(v / step()) * step();
-  const stage = createStage($("ed-map"), scene.pack, {
+  const stage = createStage($("ed-map"), ui.pack, {
     zoom: (z) => {
       $("ed-fit").textContent = Math.round(z * 100) + "%";
     },
@@ -313,7 +313,7 @@ export function initAdmin(ui, scene, store) {
     const b = document.createElement("button"),
       thumb = document.createElement("canvas");
     thumb.width = thumb.height = 48;
-    const img = scene.pack.art[key],
+    const img = ui.pack.art[key],
       ctx = thumb.getContext("2d");
     const [px, py] = pivot(key);
     const scale = Math.min(1, 48 / Math.max(img.width, img.height)) * 1.18;
@@ -398,11 +398,10 @@ export function initAdmin(ui, scene, store) {
   function applyLayout(layout) {
     store.save(layout);
     const plans = store.plans();
-    scene.plans = plans;
     ui.desks = plans.flatMap((plan) => plan.desks);
     ui.selected = null;
     ui.hover(null);
-    scene.enter(i + 1);
+    ui.bus.emit("layout:applied", { plans, floor: i + 1 });
   }
   function lock(on) {
     busy = on;
@@ -476,14 +475,14 @@ export function initAdmin(ui, scene, store) {
   dialog.onclose = () => {
     session++;
     lock(false);
-    scene.editing = false;
+    ui.bus.emit("editor:active", false);
     clearTimeout(expiry);
     stage.clear();
     data = plan = gesture = undo = redo = null;
   };
   function open() {
     session++;
-    i = scene.map.floor - 1;
+    i = ui.map.floor - 1;
     tab = "objects";
     code = null;
     undo = [];
@@ -492,7 +491,7 @@ export function initAdmin(ui, scene, store) {
     $("ed-mode").textContent = demo ? "Simulasi · Lokal" : "Admin · Lokal";
     $("ed-logout").hidden = demo;
     $("ed-files").open = false;
-    scene.editing = true;
+    ui.bus.emit("editor:active", true);
     dialog.showModal();
     stage.resize();
     stage.fit();

@@ -102,9 +102,9 @@ function createPreview(ui, dialog) {
     ctx.beginPath();
     ctx.ellipse(24, sitting ? 74 : 66, 16, 3, 0, 0, Math.PI * 2);
     ctx.fill();
-    if (sitting) previewSeat(ctx, ui.scene.pack.art, dirs[angle], 24, 63);
+    if (sitting) previewSeat(ctx, ui.pack.art, dirs[angle], 24, 63);
     ctx.drawImage(sheet, index * 32, 0, 32, 64, 8, sitting ? 12 : 6, 32, 64);
-    if (sitting) previewSeat(ctx, ui.scene.pack.art, dirs[angle], 24, 63, true);
+    if (sitting) previewSeat(ctx, ui.pack.art, dirs[angle], 24, 63, true);
   }
   function refresh() {
     const look = prepare(config);

@@ -1,3 +1,4 @@
+import { createEvents } from "./events.js";
 import { createLayoutStore } from "./admin/store.js";
 import { addDirections } from "./admin/art.js";
 import { initAdmin } from "./admin/editor.js";
@@ -61,11 +62,12 @@ async function boot() {
         }
       }),
     );
-  const office = new Office(demo, () => ui.update(), model);
-  const ui = new OfficeUI(plans, office);
-  const scene = new OfficeScene(plans, pack, office, ui);
+  const bus = createEvents();
+  const office = new Office(demo, () => bus.emit("office:changed"), model);
+  const ui = new OfficeUI(plans, pack, office, bus);
+  const scene = new OfficeScene(plans, pack, office, bus);
   initStudio(ui, pack, colliders);
-  initAdmin(ui, scene, layout);
+  initAdmin(ui, layout);
   new Phaser.Game({
     type: Phaser.CANVAS,
     parent: "stage",
