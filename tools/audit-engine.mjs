@@ -42,10 +42,10 @@ try {
       result.version = await page.evaluate(() => window.Phaser?.VERSION);
       const click = selector => page.locator(selector).click({ timeout: 4000 });
       await page.locator("#stage canvas").waitFor({ timeout: 5000 });
-      await page.getByText(/13 dari 16 tersedia/).first().waitFor({ timeout: 4500 });
+      await page.getByText(/14 dari 17 tersedia/).first().waitFor({ timeout: 4500 });
       result.steps.push("floor1");
       await click("[data-floor='2']");
-      await page.getByText(/25 dari 29 tersedia/).first().waitFor({ timeout: 3000 });
+      await page.getByText(/27 dari 31 tersedia/).first().waitFor({ timeout: 3000 });
       result.steps.push("floor2");
       await click("#account");
       await click("#sign-in");
@@ -97,7 +97,7 @@ try {
   }
 } finally { await chrome.close(); }
 
-// Same 184 origin/goal pairs as tests/routes.mjs. Compare unmodified production
+// Same 196 origin/goal pairs as tests/routes.mjs. Compare unmodified production
 // routing against one simple projection, not all possible Grid Engine adapters.
 async function benchmark() {
   const { GridEngineHeadless, ArrayTilemap } = window.GridEngineImports;

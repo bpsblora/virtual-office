@@ -408,6 +408,15 @@ export function initAdmin(ui, store) {
     $("ed-body").inert = on;
     dialog.setAttribute("aria-busy", String(on));
   }
+  function importDraft(layout) {
+    const before = snapshot();
+    data = layout;
+    code = null;
+    tab = "objects";
+    record(before);
+    render();
+    stage.fit();
+  }
   async function verify(action, file) {
     if (busy || gesture || !authorized()) return;
     const id = session;
@@ -426,13 +435,7 @@ export function initAdmin(ui, store) {
         dialog.close();
         ui.toast("Denah kedua lantai disimpan di browser ini.");
       } else if (action === "import") {
-        const before = snapshot();
-        data = result;
-        code = null;
-        tab = "objects";
-        record(before);
-        render();
-        stage.fit();
+        importDraft(result);
         message("Impor berhasil. Periksa kedua lantai sebelum menyimpan.");
       } else if (action === "export") {
         const link = document.createElement("a");
@@ -445,8 +448,11 @@ export function initAdmin(ui, store) {
         message("Denah diekspor. Berkas hanya memuat tata ruang.");
       } else message("Jalur ke semua meja, pintu masuk dan tangga dapat dilalui.");
     } catch (err) {
-      if (id === session)
-        message(err instanceof SyntaxError ? "Berkas JSON tidak valid." : err.message, true);
+      if (id !== session || !dialog.open || !authorized()) return;
+      if (action === "import" && err.draft) {
+        importDraft(err.draft);
+        message("Draf lama perlu disesuaikan. " + err.message, true);
+      } else message(err instanceof SyntaxError ? "Berkas JSON tidak valid." : err.message, true);
     } finally {
       if (id === session) lock(false);
     }
@@ -487,7 +493,7 @@ export function initAdmin(ui, store) {
     code = null;
     undo = [];
     redo = [];
-    data = copy(store.current);
+    data = copy(store.recovery?.draft ?? store.current);
     $("ed-mode").textContent = demo ? "Simulasi · Lokal" : "Admin · Lokal";
     $("ed-logout").hidden = demo;
     $("ed-files").open = false;
@@ -496,6 +502,7 @@ export function initAdmin(ui, store) {
     stage.resize();
     stage.fit();
     render();
+    if (store.recovery) message("Draf lama perlu disesuaikan. " + store.recovery.message, true);
     panel.scrollTop = 0;
     if (!demo)
       expiry = setTimeout(

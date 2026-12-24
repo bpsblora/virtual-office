@@ -42,6 +42,6 @@ export async function review(page, steps, folder) {
   await click("#my-desk");
   await click("#book");
   await click("#release");
-  await page.getByText(/25 dari 29 tersedia/).first().waitFor();
+  await page.getByText(/27 dari 31 tersedia/).first().waitFor();
   steps.push("book, arrive, cancel");
 }

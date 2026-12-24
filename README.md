@@ -6,7 +6,7 @@ Kantor virtual 2D dengan Phaser 3.90.0, JavaScript biasa dan aset lokal. Folder 
 
 ## Tahapan pengembangan
 
-**Fase 3, 4 dan 4.5 disetujui. [Audit lokal fase 5A](docs/fase-5A.md) selesai di `develop`.** Fase 5B menunggu konfirmasi pemilik. Transaksi asli dan publikasi memerlukan izin tersendiri.
+**Fase 3, 4 dan 4.5 disetujui. Fase [5A](docs/fase-5A.md) dan [5A.1](docs/fase-5A.1.md) selesai secara lokal di `develop`.** Fase 5B menunggu konfirmasi pemilik. Transaksi asli dan publikasi memerlukan izin tersendiri.
 
 | Fase | Cakupan | Status |
 | --- | --- | --- |
@@ -15,7 +15,7 @@ Kantor virtual 2D dengan Phaser 3.90.0, JavaScript biasa dan aset lokal. Folder 
 | 3 | Pixel art kantor dan furnitur | Disetujui |
 | 4 | Profil, seragam, kustomisasi dan editor admin | Disetujui |
 | 4.5 | Modernisasi arsitektur dan visual serta persiapan real-time | Disetujui |
-| 5 | Integrasi, pengujian dan publikasi GitHub Pages pengembangan | 5A selesai secara lokal. 5B–5F belum dimulai. |
+| 5 | Integrasi, pengujian dan publikasi GitHub Pages pengembangan | 5A dan 5A.1 selesai secara lokal. 5B–5F belum dimulai. |
 | 6 | Kantor virtual multi-pengguna dan komunikasi langsung | Setelah fase 5 dan persetujuan pemilik |
 | Tahap akhir | Migrasi navigasi ke Grid Engine | Setelah 6J dan persetujuan pemilik |
 
@@ -40,15 +40,16 @@ Font judul [Pixelify Sans Bold](vendor/pixel-ui/OFL.txt) dan empat ikon kamera [
 
 Referensi untuk audit 4.5A mencakup [TinyFloor](https://github.com/JittoJoseph/TinyFloor), [tilework](https://github.com/guhcostan/tilework), [Grid Engine](https://github.com/Annoraaq/grid-engine), [SkyOffice](https://github.com/kevinshen56714/SkyOffice), [the-office](https://github.com/ashawareb/the-office), [pixelarticons](https://github.com/halfmage/pixelarticons) dan [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans). Tinjau pola implementasi dan lisensi sebelum mengadopsi aset atau dependensi.
 
-**Patokan regresi** — Pertahankan 45 ID meja lama (16 di lantai 1 dan 29 di lantai 2), 184 rute denah bawaan, animasi dan posisi duduk, editor dua lantai, fasilitas, seragam serta profil V1/V2 hingga 400 karakter. Perubahan parameter Apps Script atau kolom Google Sheets memerlukan persetujuan pemilik.
+**Patokan regresi** — Pertahankan 48 ID meja (17 di lantai 1 dan 31 di lantai 2), 196 rute denah bawaan, animasi dan posisi duduk, editor dua lantai, fasilitas, seragam serta profil V1/V2 hingga 400 karakter. Perubahan parameter Apps Script atau kolom Google Sheets memerlukan persetujuan pemilik.
 
 ### Fase 5 — Integrasi dan publikasi
 
-**Temuan 5A** — Denah bawaan, daftar awal `Code.gs` dan ekspor database lokal memuat 45 dari 48 meja yang dibutuhkan. Targetnya 17 meja di lantai 1 dan 31 di lantai 2. Posisi `ipds-6`, `teknis-2` dan `teknis-7` belum ditentukan. Konfirmasi spreadsheet yang terhubung dengan deployment V2 dan tinjau risiko pembatalan salah meja sebelum menguji transaksi.
+**Tinjauan 5A.1** — Di [simulasi](http://127.0.0.1:3000/?demo), pilih **Edit ruang → Objek** untuk menyesuaikan `ipds-6` di lantai 1 serta `teknis-2` dan `teknis-7` di lantai 2. Denah bawaan menampilkan 48 meja. Backend dan database 48 meja tersedia sebagai salinan lokal terpisah. Deployment aktif belum diperbarui atau diverifikasi.
 
 | Subfase | Rencana pekerjaan |
 | --- | --- |
 | 5A | [Audit endpoint, parameter, respons Apps Script dan kolom Google Sheets](docs/fase-5A.md) selesai berdasarkan berkas lokal. |
+| 5A.1 | [Penyelarasan 48 meja, pemulihan denah lama dan perbaikan pembatalan](docs/fase-5A.1.md) selesai secara lokal. |
 | 5B | Uji login, reservasi, pembatalan dan penyimpanan profil dengan data uji yang disepakati. |
 | 5C | Uji verifikasi lokasi, masa sesi pegawai dan hak akses admin. |
 | 5D | Uji di perangkat fisik, periksa tampilan responsif dan ukur performa. |
@@ -74,7 +75,7 @@ Rincian teknis berikut akan dibahas setelah fase 5 selesai.
 
 ### Tahap akhir — Migrasi ke Grid Engine
 
-Pertahankan Phaser 3.90.0 dan navigasi saat ini sepanjang fase 5 dan 6. Setelah fase 6J, tinjau kembali [hasil eksperimen 4.5A](docs/fase-4.5A.md) dan kompatibilitas versi bersama pemilik. Migrasi memerlukan persetujuan tersendiri. Uji kembali 184 rute awal beserta rute meja tambahan, denah hasil edit, gerak bebas, posisi duduk dan sinkronisasi karakter sebelum mengubah navigasi utama.
+Pertahankan Phaser 3.90.0 dan navigasi saat ini sepanjang fase 5 dan 6. Setelah fase 6J, tinjau kembali [hasil eksperimen 4.5A](docs/fase-4.5A.md) dan kompatibilitas versi bersama pemilik. Migrasi memerlukan persetujuan tersendiri. Uji kembali 196 rute denah bawaan, denah hasil edit, gerak bebas, posisi duduk dan sinkronisasi karakter sebelum mengubah navigasi utama.
 
 ## Tinjauan tahap 3 dan 4
 
@@ -110,10 +111,12 @@ Pilih **Menu lainnya** (···) lalu **Edit ruang**. Di [simulasi](http://127.0.
 
 - **Objek** menampilkan meja reservasi dan furnitur pada lantai aktif. Pilih di denah atau dari daftar, lalu seret atau ketik koordinat. Gunakan tombol panah setelah memilih di kanvas, Shift + panah untuk menggeser satu piksel, R untuk memutar, Delete untuk menghapus furnitur. Gunakan tombol + dan − atau roda tetikus untuk memperbesar dan memperkecil. Seret area kosong saat diperbesar.
 - **Fasilitas meja** mengatur keterangan PC, monitor, webcam, printer, scanner dan dokumen. Pegawai bisa mencari nama fasilitas dan melihatnya di detail meja. Daftar awal kosong karena denah Tiled belum mencantumkan inventaris. Keterangan tidak mengganti gambar perlengkapan pada sprite.
-- **Tambah** menempatkan furnitur di tengah tampilan. Geser ke posisi yang diinginkan. Meja yang dibuat dengan tombol ini berfungsi sebagai dekorasi. Sofa dan kursi lepas dapat diduduki jika ada ruang untuk menghampirinya. Ke-45 ID reservasi lama tetap, dan kursi reservasi mengikuti meja saat diputar atau dipindah.
+- **Tambah** menempatkan furnitur di tengah tampilan. Geser ke posisi yang diinginkan. Meja yang dibuat dengan tombol ini berfungsi sebagai dekorasi. Sofa dan kursi lepas dapat diduduki jika ada ruang untuk menghampirinya. Ke-48 ID reservasi tetap, dan kursi reservasi mengikuti meja saat diputar atau dipindah.
 - **Bukaan** menandai pintu dengan hijau dan jendela dengan biru. Geser sepanjang ruas dinding asal. Pintu luar, ukuran bukaan, dinding dan tangga tetap. Gunakan **Urung** dan **Ulang** untuk meninjau hingga 50 perubahan dalam satu sesi.
 - **Cek jalur** memeriksa kedua lantai di Web Worker lokal. **Simpan denah** mengulang pemeriksaan, termasuk identitas meja, posisi, benturan, akses kursi, pintu dan tangga. Beberapa objek pada peta awal bersinggungan. Pengecualian hanya berlaku pada posisi awal yang sama persis. Setelah disimpan, denah aktif dibuka kembali dari titik masuk lantai pilihan.
 - **Kelola denah** menyediakan impor, ekspor dan pemulihan denah bawaan untuk kedua lantai. Impor dan pemulihan mengubah draf. Ekspor menghasilkan `layout.json` yang hanya berisi denah V2. Jangan gunakan JSON Tiled atau cadangan editor V1 sebagai berkas impor.
+
+Denah lama V2 dengan 45 meja otomatis dilengkapi berdasarkan ID. Jika meja baru menghalangi jalur atau bertabrakan, perbaiki draf di editor, lalu pilih **Cek jalur** dan **Simpan denah**. [Panduan penyesuaian](docs/fase-5A.1.md#meninjau-dan-mengatur-posisi) menjelaskan cara memindahkan hasilnya ke PC lain.
 
 Perubahan tersimpan di localStorage browser pada alamat situs yang sama. Simulasi memakai `sireja.v2.layout.demo` dan mode server memakai `sireja.v2.layout.office`. Untuk membagikan hasil, tinjau ekspor lalu gunakan sebagai [maps/layout.json](maps/layout.json) sebelum membuat paket Pages. Nilai awal `null` menggunakan denah Tiled. Denah lokal yang valid didahulukan. Untuk mengikuti versi publik lagi, pilih **Pulihkan denah bawaan** lalu **Simpan denah**. Login admin membatasi antarmuka lokal. Publikasi tetap memerlukan akses tulis ke repositori.
 
@@ -177,7 +180,7 @@ Alamat di atas berlaku jika folder ini menjadi akar server. Jika Anda masih mema
 
 - **A · Google Apps Script + Google Sheets.** [office.js](js/network/office.js) menangani status meja, login, profil, reservasi dan pembatalan. Endpoint di [config.js](js/network/config.js) mengacu ke deployment Apps Script yang sudah ada. Mode server memerlukan akses ke layanan tersebut. Mode server melakukan penyegaran berkala 30 detik saat tab aktif. Server tetap memutuskan validitas token, ID pegawai, waktu dan lokasi. Token disimpan apa adanya di sessionStorage dengan masa sesi hingga 8 jam. Jangan memasukkan token ke kode, denah atau paket publik.
 - **B · Cloudflare Workers + Durable Objects.** Direncanakan untuk fase 6. Belum ada Cloudflare Worker, koneksi WebSocket, obrolan, audio WebRTC atau integrasi Google Meet. Detail dan pelaksanaan ditentukan setelah kantor serta alur reservasi selesai.
-- **Denah.** [plan.js](js/systems/plan.js) membaca salinan Tiled ortogonal berskala 32 px. Koordinat titik dan offset kursi di V2 dalam piksel. Pertahankan ID lama, 16 di lantai 1 dan 29 di lantai 2. Perbarui posisi label atau dekorasi lobi di modul itu jika tata ruang berubah. [colliders.json](maps/colliders.json) memakai urutan offset x, offset y, lebar, tinggi.
+- **Denah.** [plan.js](js/systems/plan.js) membaca salinan Tiled ortogonal berskala 32 px. Koordinat titik dan offset kursi di V2 dalam piksel. Pertahankan 17 ID di lantai 1 dan 31 di lantai 2. Perbarui posisi label atau dekorasi lobi di modul itu jika tata ruang berubah. [colliders.json](maps/colliders.json) memakai urutan offset x, offset y, lebar, tinggi.
 - **Tampilan.** [OfficeScene.js](js/scenes/OfficeScene.js) mengatur kamera, perpindahan dan animasi. [art.js](js/systems/art.js) dan [architecture.js](js/systems/architecture.js) menyimpan ukuran dan contoh. [pack.js](js/systems/pack.js) memuat serta menggabungkan PNG, [studio.js](js/studio.js) mengatur pratinjau.
 - **Batas pengujian.** Gunakan `?demo` dan respons server tiruan untuk tinjauan lokal. Pengujian terhadap deployment Apps Script asli dijadwalkan pada fase 5 setelah izin pemilik.
 

@@ -2,6 +2,8 @@
 
 25 Desember 2026 WIB · Cabang `develop` · Aplikasi pada `8ba61f1`
 
+Catatan lanjutan — [Hasil fase 5A.1](fase-5A.1.md) mencakup konfirmasi pemilik, penambahan tiga meja dan perbaikan lokal. Laporan di bawah mencatat kondisi sebelum perubahan tersebut.
+
 **Hasil audit lokal** — Struktur `database.xlsx` cocok dengan `Code.gs` dan 45 meja yang saat ini tampil di V2. Pemilik mengonfirmasi kebutuhan **48 meja**. Tiga ID belum ada dalam denah, tabel meja, maupun daftar awal backend. Ada pula risiko pembatalan salah meja jika reservasi berubah setelah layar diperbarui.
 
 Versi backend yang terpasang dan spreadsheet yang terhubung belum terverifikasi. Fase 5B menunggu persetujuan. Audit ini tidak mengakses endpoint, menjalankan Apps Script, mengubah data, atau memindahkan data dari versi Leaflet.

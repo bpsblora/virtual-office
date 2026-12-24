@@ -4,6 +4,6 @@ self.onmessage = ({ data: { sources, colliders, layout } }) => {
     const model = layoutModel(sources, colliders);
     self.postMessage({ layout: model.inspect(layout).data });
   } catch (error) {
-    self.postMessage({ error: error.message });
+    self.postMessage({ error: error.message, draft: error.draft });
   }
 };

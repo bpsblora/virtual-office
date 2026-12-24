@@ -1,6 +1,7 @@
 import { createPlan, route, lineClear, deskAt, tools } from "../systems/plan.js";
 import { catalog, turns } from "./orientation.js";
-export const version = 1;
+export const version = 2;
+const addedDesks = new Set(["ipds-6", "teknis-2", "teknis-7"]);
 const check = (ok, msg) => {
   if (!ok) throw Error(msg);
 };
@@ -39,6 +40,15 @@ export function openingRange(base, type, index) {
     }
   }
   return { min: lo - s.from, max: hi - s.to, axis: s.axis };
+}
+// Version 1 stored 45 desks. Inserting the missing numbers shifts the indices in Teknis.
+function upgradeFloor(data, defaults) {
+  const old = data?.desks;
+  const expected = defaults.desks.filter((d) => !addedDesks.has(d.id));
+  check(Array.isArray(old) && old.length === expected.length, "Jumlah meja denah lama tidak sesuai.");
+  const byId = new Map(old.map((d) => [d?.id, d]));
+  check(expected.every((d) => byId.has(d.id)), "Identitas meja denah lama tidak sesuai.");
+  return { ...data, desks: defaults.desks.map((d) => byId.get(d.id) ?? d) };
 }
 function normalize(base, data) {
   check(data && typeof data === "object", "Data lantai tidak lengkap.");
@@ -186,24 +196,37 @@ export function layoutModel(sources, colliders) {
   const bases = sources.map((_, i) => build(i, null));
   const defaults = { version, floors: bases.map(initial) };
   const known = bases.map(conflicts);
-  function inspect(raw) {
+  function prepare(raw) {
     check(
-      raw?.version === version && Array.isArray(raw.floors) && raw.floors.length === bases.length,
+      (raw?.version === version || raw?.version === 1) &&
+        Array.isArray(raw.floors) && raw.floors.length === bases.length,
       "Gunakan JSON tata ruang SIREJA V2.",
     );
-    const floors = [];
-    const plans = bases.map((base, i) => {
+    const floors = bases.map((base, i) => {
       try {
-        const floor = normalize(base, raw.floors[i]);
-        floors.push(floor);
-        const plan = build(i, floor);
-        validate(plan, known[i]);
-        return plan;
+        const source = raw.version === 1 ? upgradeFloor(raw.floors[i], defaults.floors[i]) : raw.floors[i];
+        return normalize(base, source);
       } catch (err) {
         throw Error("Lantai " + (i + 1) + " · " + err.message);
       }
     });
-    return { plans, data: { version, floors } };
+    return { version, floors };
+  }
+  function inspect(raw) {
+    const data = prepare(raw);
+    const plans = data.floors.map((floor, i) => {
+      try {
+        const plan = build(i, floor);
+        validate(plan, known[i]);
+        return plan;
+      } catch (err) {
+        const error = Error("Lantai " + (i + 1) + " · " + err.message);
+        // A new desk may collide with a custom layout. Keep it editable, never activate it.
+        if (raw.version === 1) error.draft = data;
+        throw error;
+      }
+    });
+    return { plans, data };
   }
   return { build, bases, defaults, inspect, placement: (plan) => placement(plan, known[plan.floor - 1]) };
 }

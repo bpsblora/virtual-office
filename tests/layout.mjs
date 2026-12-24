@@ -43,7 +43,18 @@ const invalidOpening = structuredClone(initial.floors[0]);
 invalidOpening.windows[0] = -72;
 assert.equal(model.placement(model.build(0, invalidOpening)).flagged.size, 2);
 const ids = plans.flatMap((m) => m.desks.map((d) => d.id));
-assert.equal(new Set(ids).size, 45);
+assert.equal(new Set(ids).size, 48);
+const ipds = plans[0].desks.filter((d) => d.room === "IPDS" && d.y === 981);
+assert.deepEqual(ipds.map((d) => d.id), ["ipds-1", "ipds-2", "ipds-3", "ipds-6"]);
+for (const [i, desk] of ipds.entries()) {
+  assert.equal(desk.x, ipds[0].x - 160 * i);
+  assert(desk.seat.y < desk.y);
+}
+for (const id of ["teknis-2", "teknis-7"]) {
+  const desk = plans[1].desks.find((d) => d.id === id);
+  assert.equal(desk.room, "Teknis");
+  assert(desk.seat.x < desk.x);
+}
 for (const key of [...Object.keys(catalog), ...plans.flatMap((p) => p.desks.map((d) => d.key))]) {
   for (let turn = 0; turn < turns(key); turn++) {
     const rotated = rotatedKey(key, turn);
@@ -74,6 +85,42 @@ assert(one.clear(896, 1152));
 assert.equal(saved.plans[1].windows[0][1], 1264);
 assert.equal(openingRange(model.bases[0], "doors", 9).max, 0);
 assert.deepEqual(model.inspect(JSON.parse(JSON.stringify(saved.data))).data, saved.data);
+
+// An older export can contain custom positions, facilities and openings on both floors.
+const additions = ["ipds-6", "teknis-2", "teknis-7"];
+const legacy = structuredClone(saved.data);
+legacy.version = 1;
+for (const floor of legacy.floors) floor.desks = floor.desks.filter((d) => !additions.includes(d.id));
+const custom = legacy.floors[1].desks.find((d) => d.id === "teknis-8");
+custom.x -= 8;
+custom.tools = ["scanner"];
+const oldJSON = JSON.stringify(legacy);
+const upgraded = model.inspect(legacy).data;
+assert.equal(upgraded.version, 2);
+assert.equal(JSON.stringify(legacy), oldJSON);
+for (const [i, floor] of upgraded.floors.entries()) {
+  const previous = legacy.floors[i];
+  assert.deepEqual({ ...floor, desks: floor.desks.filter((d) => !additions.includes(d.id)) }, previous);
+  assert.deepEqual(
+    floor.desks.filter((d) => additions.includes(d.id)),
+    initial.floors[i].desks.filter((d) => additions.includes(d.id)),
+  );
+}
+const duplicate = JSON.parse(oldJSON);
+duplicate.floors[0].desks[0].id = duplicate.floors[0].desks[1].id;
+assert.throws(() => model.inspect(duplicate), /Identitas/);
+const incomplete = JSON.parse(oldJSON);
+incomplete.floors[0].desks.pop();
+assert.throws(() => model.inspect(incomplete), /Jumlah/);
+const blocked = JSON.parse(oldJSON);
+blocked.floors[0].furniture.push({ key: "tanaman", x: 336, y: 981, turn: 0 });
+assert.throws(() => model.inspect(blocked), (err) => {
+  assert.match(err.message, /IPDS-6.*bertumpuk/);
+  assert.equal(err.draft.version, 2);
+  assert.equal(err.draft.floors[0].desks.length, 17);
+  assert.deepEqual(err.draft.floors[0].furniture, blocked.floors[0].furniture);
+  return true;
+});
 function invalid(fn, match) {
   const data = structuredClone(initial);
   fn(data.floors[0]);
@@ -92,4 +139,4 @@ invalid((f) => (f.windows[0] = -72), /bertumpuk/);
 assert.equal(JSON.stringify(initial), original);
 const shared = json("layout");
 if (shared !== null) model.inspect(shared);
-console.log("Denah dua lantai, 45 ID, rotasi, fasilitas, bukaan, rute dan validasi JSON lolos.");
+console.log("Denah dua lantai, 48 ID, rotasi, fasilitas, bukaan, rute dan validasi JSON lolos.");

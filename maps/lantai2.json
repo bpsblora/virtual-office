@@ -911,6 +911,35 @@
           ]
         },
         {
+          "id": 87,
+          "name": "teknis-2",
+          "type": "meja",
+          "x": 1749,
+          "y": 1248,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "meja_W"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": -64
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
           "id": 14,
           "name": "teknis-3",
           "type": "meja",
@@ -1003,6 +1032,35 @@
           "type": "meja",
           "x": 1749,
           "y": 576,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "meja_W"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": -64
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 88,
+          "name": "teknis-7",
+          "type": "meja",
+          "x": 1749,
+          "y": 416,
           "width": 0,
           "height": 0,
           "rotation": 0,
@@ -2146,7 +2204,7 @@
     }
   ],
   "nextlayerid": 11,
-  "nextobjectid": 87,
+  "nextobjectid": 89,
   "orientation": "orthogonal",
   "renderorder": "right-down",
   "tiledversion": "1.10.2",

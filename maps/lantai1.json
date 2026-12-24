@@ -1333,6 +1333,35 @@
               "value": 0
             }
           ]
+        },
+        {
+          "id": 9103,
+          "name": "ipds-6",
+          "type": "meja",
+          "x": 336,
+          "y": 981,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "meja_N"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": 5
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": -64
+            }
+          ]
         }
       ],
       "opacity": 1,
@@ -1912,7 +1941,7 @@
     }
   ],
   "nextlayerid": 11,
-  "nextobjectid": 9103,
+  "nextobjectid": 9104,
   "orientation": "orthogonal",
   "renderorder": "right-down",
   "tiledversion": "1.10.2",

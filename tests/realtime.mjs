@@ -28,7 +28,7 @@ await reading;
 assert.equal(changes, 1);
 assert.equal(office.desks["teknis-1"], undefined);
 assert(!send({ ...desk, day: "1999-01-01" }));
-assert(!send({ ...desk, deskId: "teknis-2" }));
+assert(!send({ ...desk, deskId: "teknis-25" }));
 assert(!send({ ...desk, token: "test" }));
 assert(send({ type: "presence", peer: "guest-a", online: true }));
 const talk = { type: "talk:request", peer: "guest-a", recipient: "guest-b" };

@@ -5,7 +5,11 @@ export async function createLayoutStore(sources, colliders, demo, published) {
   extendColliders(colliders);
   const model = layoutModel(sources, colliders);
   const key = "sireja.v2.layout." + (demo ? "demo" : "office");
-  const store = { model, key, published: model.defaults, warning: "" };
+  const store = { model, key, published: model.defaults, warning: "", recovery: null };
+  function unavailable(error, message) {
+    store.recovery = error.draft ? error : null;
+    store.warning = store.recovery ? "Buka editor untuk menyesuaikan denah lama." : message;
+  }
   // Keep the expensive path checks off the Phaser and input thread.
   function verify(layout) {
     return new Promise((resolve, reject) => {
@@ -20,7 +24,7 @@ export async function createLayoutStore(sources, colliders, demo, published) {
       }, 30000);
       worker.onmessage = ({ data }) => {
         stop();
-        if (data.error) reject(Error(data.error));
+        if (data.error) reject(Object.assign(Error(data.error), { draft: data.draft }));
         else resolve(data.layout);
       };
       worker.onerror = () => {
@@ -34,16 +38,20 @@ export async function createLayoutStore(sources, colliders, demo, published) {
   else if (published !== null) {
     try {
       store.published = await verify(published);
-    } catch {
-      store.warning = "Denah publik tidak valid. Denah dasar digunakan.";
+    } catch (err) {
+      unavailable(err, "Denah publik tidak valid. Denah dasar digunakan.");
     }
   }
   store.current = store.published;
   try {
     const saved = localStorage.getItem(key);
-    if (saved) store.current = await verify(JSON.parse(saved));
-  } catch {
-    store.warning = "Denah lokal tidak bisa dibaca. Periksa denah di editor.";
+    if (saved) {
+      store.current = await verify(JSON.parse(saved));
+      store.recovery = null;
+      store.warning = "";
+    }
+  } catch (err) {
+    unavailable(err, "Denah lokal tidak bisa dibaca. Periksa denah di editor.");
   }
   store.verify = verify;
   store.plans = () => store.current.floors.map((layout, i) => model.build(i, layout));
@@ -52,6 +60,7 @@ export async function createLayoutStore(sources, colliders, demo, published) {
     if (json === JSON.stringify(store.published)) localStorage.removeItem(key);
     else localStorage.setItem(key, json);
     store.current = layout;
+    store.recovery = null;
   };
   return store;
 }

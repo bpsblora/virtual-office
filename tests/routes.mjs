@@ -48,5 +48,6 @@ for (const floor of [1, 2]) {
   }
   console.log("Lantai", floor, m.desks.length, "meja");
 }
-assert.equal(ids.size, 45);
+assert.equal(ids.size, 48);
+assert.equal(total, 196);
 console.log(ids.size, "ID unik dan", total, "rute lolos.");
