@@ -6,7 +6,7 @@ Kantor virtual 2D dengan Phaser 3.90.0, JavaScript biasa dan aset lokal. Folder 
 
 ## Tahapan pengembangan
 
-**Fase 3 dan 4 disetujui. Fase 4.5A–D selesai di `develop` dan siap ditinjau.** Fase 5 belum dimulai. Tunggu konfirmasi pemilik untuk fase berikutnya. Pengujian transaksi asli dan publikasi memerlukan izin tersendiri.
+**Fase 3, 4 dan 4.5 disetujui. [Audit lokal fase 5A](docs/fase-5A.md) selesai di `develop`.** Fase 5B menunggu konfirmasi pemilik. Transaksi asli dan publikasi memerlukan izin tersendiri.
 
 | Fase | Cakupan | Status |
 | --- | --- | --- |
@@ -14,8 +14,8 @@ Kantor virtual 2D dengan Phaser 3.90.0, JavaScript biasa dan aset lokal. Folder 
 | 2 | Desain karakter dan animasi | Selesai |
 | 3 | Pixel art kantor dan furnitur | Disetujui |
 | 4 | Profil, seragam, kustomisasi dan editor admin | Disetujui |
-| 4.5 | Modernisasi arsitektur dan visual serta persiapan real-time | Selesai, siap ditinjau |
-| 5 | Integrasi, pengujian dan publikasi GitHub Pages pengembangan | Setelah 4.5 dan persetujuan pemilik |
+| 4.5 | Modernisasi arsitektur dan visual serta persiapan real-time | Disetujui |
+| 5 | Integrasi, pengujian dan publikasi GitHub Pages pengembangan | 5A selesai secara lokal. 5B–5F belum dimulai. |
 | 6 | Kantor virtual multi-pengguna dan komunikasi langsung | Setelah fase 5 dan persetujuan pemilik |
 | Tahap akhir | Migrasi navigasi ke Grid Engine | Setelah 6J dan persetujuan pemilik |
 
@@ -44,9 +44,11 @@ Referensi untuk audit 4.5A mencakup [TinyFloor](https://github.com/JittoJoseph/T
 
 ### Fase 5 — Integrasi dan publikasi
 
+**Temuan 5A** — Denah bawaan, daftar awal `Code.gs` dan ekspor database lokal memuat 45 dari 48 meja yang dibutuhkan. Targetnya 17 meja di lantai 1 dan 31 di lantai 2. Posisi `ipds-6`, `teknis-2` dan `teknis-7` belum ditentukan. Konfirmasi spreadsheet yang terhubung dengan deployment V2 dan tinjau risiko pembatalan salah meja sebelum menguji transaksi.
+
 | Subfase | Rencana pekerjaan |
 | --- | --- |
-| 5A | Audit kesesuaian endpoint, parameter, respons Apps Script dan kolom Google Sheets dengan aplikasi. |
+| 5A | [Audit endpoint, parameter, respons Apps Script dan kolom Google Sheets](docs/fase-5A.md) selesai berdasarkan berkas lokal. |
 | 5B | Uji login, reservasi, pembatalan dan penyimpanan profil dengan data uji yang disepakati. |
 | 5C | Uji verifikasi lokasi, masa sesi pegawai dan hak akses admin. |
 | 5D | Uji di perangkat fisik, periksa tampilan responsif dan ukur performa. |
@@ -72,7 +74,7 @@ Rincian teknis berikut akan dibahas setelah fase 5 selesai.
 
 ### Tahap akhir — Migrasi ke Grid Engine
 
-Pertahankan Phaser 3.90.0 dan navigasi saat ini sepanjang fase 5 dan 6. Setelah fase 6J, tinjau kembali [hasil eksperimen 4.5A](docs/fase-4.5A.md) dan kompatibilitas versi bersama pemilik. Migrasi memerlukan persetujuan tersendiri. Uji kembali 184 rute, denah hasil edit, gerak bebas, posisi duduk dan sinkronisasi karakter sebelum mengubah navigasi utama.
+Pertahankan Phaser 3.90.0 dan navigasi saat ini sepanjang fase 5 dan 6. Setelah fase 6J, tinjau kembali [hasil eksperimen 4.5A](docs/fase-4.5A.md) dan kompatibilitas versi bersama pemilik. Migrasi memerlukan persetujuan tersendiri. Uji kembali 184 rute awal beserta rute meja tambahan, denah hasil edit, gerak bebas, posisi duduk dan sinkronisasi karakter sebelum mengubah navigasi utama.
 
 ## Tinjauan tahap 3 dan 4
 
@@ -108,7 +110,7 @@ Pilih **Menu lainnya** (···) lalu **Edit ruang**. Di [simulasi](http://127.0.
 
 - **Objek** menampilkan meja reservasi dan furnitur pada lantai aktif. Pilih di denah atau dari daftar, lalu seret atau ketik koordinat. Gunakan tombol panah setelah memilih di kanvas, Shift + panah untuk menggeser satu piksel, R untuk memutar, Delete untuk menghapus furnitur. Gunakan tombol + dan − atau roda tetikus untuk memperbesar dan memperkecil. Seret area kosong saat diperbesar.
 - **Fasilitas meja** mengatur keterangan PC, monitor, webcam, printer, scanner dan dokumen. Pegawai bisa mencari nama fasilitas dan melihatnya di detail meja. Daftar awal kosong karena denah Tiled belum mencantumkan inventaris. Keterangan tidak mengganti gambar perlengkapan pada sprite.
-- **Tambah** menempatkan furnitur di tengah tampilan. Geser ke posisi yang diinginkan. Meja tambahan berfungsi sebagai dekorasi. Sofa dan kursi lepas dapat diduduki jika ada ruang untuk menghampirinya. Ke-45 ID reservasi lama tetap, dan kursi reservasi mengikuti meja saat diputar atau dipindah.
+- **Tambah** menempatkan furnitur di tengah tampilan. Geser ke posisi yang diinginkan. Meja yang dibuat dengan tombol ini berfungsi sebagai dekorasi. Sofa dan kursi lepas dapat diduduki jika ada ruang untuk menghampirinya. Ke-45 ID reservasi lama tetap, dan kursi reservasi mengikuti meja saat diputar atau dipindah.
 - **Bukaan** menandai pintu dengan hijau dan jendela dengan biru. Geser sepanjang ruas dinding asal. Pintu luar, ukuran bukaan, dinding dan tangga tetap. Gunakan **Urung** dan **Ulang** untuk meninjau hingga 50 perubahan dalam satu sesi.
 - **Cek jalur** memeriksa kedua lantai di Web Worker lokal. **Simpan denah** mengulang pemeriksaan, termasuk identitas meja, posisi, benturan, akses kursi, pintu dan tangga. Beberapa objek pada peta awal bersinggungan. Pengecualian hanya berlaku pada posisi awal yang sama persis. Setelah disimpan, denah aktif dibuka kembali dari titik masuk lantai pilihan.
 - **Kelola denah** menyediakan impor, ekspor dan pemulihan denah bawaan untuk kedua lantai. Impor dan pemulihan mengubah draf. Ekspor menghasilkan `layout.json` yang hanya berisi denah V2. Jangan gunakan JSON Tiled atau cadangan editor V1 sebagai berkas impor.

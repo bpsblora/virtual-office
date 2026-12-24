@@ -2,7 +2,7 @@
 
 Diperbarui 25 Desember 2026 (WIB). Folder ini adalah akar proyek. Simulasi, aset, sumber gambar, pengujian dan pembuat paket situs dapat dijalankan tanpa direktori lama.
 
-**Posisi terakhir** — Fase 3 dan 4 disetujui. Fase 4.5A–D selesai di `develop` dan siap untuk [tinjauan simulasi](README.md#tinjauan-fase-45). **Tunggu konfirmasi pemilik sebelum memulai fase 5.** Migrasi ke Grid Engine ditempatkan paling akhir, setelah fase 6J. Belum ada transaksi Google Sheets asli atau publikasi situs.
+**Posisi terakhir** — Pemilik menyetujui fase 3, 4 dan 4.5A–D. [Audit lokal fase 5A](docs/fase-5A.md) selesai di `develop`. **Tunggu konfirmasi pemilik sebelum memulai 5B atau menerapkan perbaikan.** Migrasi ke Grid Engine tetap paling akhir, setelah fase 6J. Belum ada transaksi Google Sheets asli atau publikasi situs.
 
 ## Riwayat Git
 
@@ -53,7 +53,8 @@ Kode dan aset ikut saat folder disalin. Pengaturan lokal tersimpan per profil br
 | 4.5B | Pemisahan akses data, status aplikasi, UI dan scene | Selesai |
 | 4.5C | Kartu meja, sorotan, font dan ikon lokal, animasi lingkungan | Selesai |
 | 4.5D | [Kontrak komunikasi dan simulasi zona](docs/fase-4.5D.md) | Selesai, tanpa koneksi langsung |
-| 5A–5F | Integrasi, pengujian, publikasi GitHub Pages pengembangan dan evaluasi | Menunggu konfirmasi pemilik |
+| 5A | [Audit kompatibilitas backend, database dan denah](docs/fase-5A.md) | Selesai secara lokal. Deployment aktif belum diverifikasi. |
+| 5B–5F | Pengujian integrasi, perangkat, publikasi GitHub Pages pengembangan dan evaluasi | Menunggu konfirmasi pemilik |
 | 6A–6J | Kehadiran langsung, komunikasi dan rapat | Setelah fase 5 dan persetujuan pemilik |
 | Tahap akhir | Migrasi navigasi ke Grid Engine | Setelah 6J dan persetujuan pemilik |
 
@@ -66,7 +67,7 @@ Lihat [cakupan tiap subfase](README.md#tahapan-pengembangan). Pertahankan Phaser
 | Area | Berkas utama dan keputusan yang perlu dijaga |
 | --- | --- |
 | Kantor | `index.html`, `js/main.js`, `js/ui.js`, `css/`. Phaser 3.90.0 dan lisensinya tersedia di `vendor/`. |
-| Denah | `maps/lantai1.json`, `maps/lantai2.json`, `maps/colliders.json`, `js/systems/plan.js`. Ada 16 dan 29 meja. Pertahankan ID asli, termasuk lompatan nomor di ruang Teknis. |
+| Denah | `maps/lantai1.json`, `maps/lantai2.json`, `maps/colliders.json`, `js/systems/plan.js`. Ada 16 dan 29 meja. Target pemilik 17 dan 31 meja. Pertahankan semua ID lama saat menambah tiga ID yang kurang. |
 | Lingkungan | `js/scenes/OfficeScene.js`, `floor.js`, `trim.js`, `js/systems/seats.js`. Sofa dan kursi lepas dapat diduduki tanpa memesan. Kursi meja mengikuti reservasi. |
 | Karakter | `assets/pack.json`, `art-source/`, `js/systems/gait.js`, `legs.js`. Sprite 32 × 64 px, skala kantor 1,375×, kecepatan jalan 72 px/detik dan lari kecil 222 px/detik. Uji tiga karakter dalam empat arah di [halaman karakter](http://127.0.0.1:3000/karakter.html?gerak=walk). |
 | Profil | `js/profile/`. Set lengkap atau atasan saja, pratinjau, status dan aksesori. Jaga urutan kolom profil terkompresi dan batas 400 karakter. |
@@ -76,6 +77,8 @@ Lihat [cakupan tiap subfase](README.md#tahapan-pengembangan). Pertahankan Phaser
 
 ## Batas integrasi
 
+Audit 5A membandingkan `../backend/production/Code.gs` dengan `../database/database.xlsx` (lima sheet), `../v1/docs/Code.gs.ref` dan aplikasi. Berkas dua sheet berasal dari versi Leaflet. Konfirmasi pasangan deployment V2 dan spreadsheet aktif, posisi serta sisi kursi `ipds-6`, `teknis-2` dan `teknis-7`, serta penanganan pembatalan dan riwayat ganda. Jangan menjalankan `setup()` untuk melengkapi meja karena fungsi itu juga menulis data identitas dan melewati tabel meja yang sudah berisi data.
+
 Simulasi `?demo` memakai data contoh lokal. Tanpa `?demo`, aplikasi menggunakan endpoint Google Apps Script yang sudah dikonfigurasi. Mode tersebut memerlukan internet dan layanan Google yang aktif. Login menggunakan token pegawai yang sudah ada. Reservasi, pembatalan, dan penyimpanan profil dapat mengubah data asli. Jangan menaruh token, kata sandi, salinan database atau cadangan pribadi di folder situs.
 
 Pengujian sejauh ini memakai simulasi, respons server tiruan dan emulasi layar sentuh. Uji perangkat fisik, lokasi dan deployment asli masih perlu dilakukan setelah persetujuan. Akses edit Google Sheets tetap dikelola oleh pemilik spreadsheet. Kode backend yang terpasang di Google dan isi spreadsheet tidak disalin ke paket pengembangan.
@@ -84,4 +87,4 @@ Pengujian sejauh ini memakai simulasi, respons server tiruan dan emulasi layar s
 
 ## Prompt untuk sesi Codex baru
 
-> Baca HANDOFF.md dan README.md. Lanjutkan dalam bahasa Indonesia. Periksa cabang Git dan jalankan tes lokal. Fase 3 dan 4 disetujui. Bantu saya meninjau hasil fase 4.5A–D pada cabang develop melalui simulasi `?demo`. Pertahankan engine aktif, ID meja, rute, profil, editor dan kontrak API. Tunggu konfirmasi saya sebelum melanjutkan ke fase 5 atau tiap subfase berikutnya. Jangan mengunggah perubahan, menguji transaksi asli atau memublikasikan situs tanpa izin khusus. Tunda migrasi Grid Engine hingga tahap terakhir setelah fase 6J.
+> Baca HANDOFF.md, README.md dan docs/fase-5A.md. Lanjutkan dalam bahasa Indonesia. Periksa cabang Git dan jalankan tes lokal. Fase 4.5 disetujui dan audit lokal 5A selesai. Denah saat ini memuat 45 dari 48 meja yang diperlukan. Tinjau temuan audit bersama saya. Tunggu konfirmasi saya sebelum melakukan perbaikan, memulai 5B atau melanjutkan ke tiap subfase berikutnya. Jangan mengunggah perubahan, melakukan transaksi asli atau memublikasikan situs tanpa izin khusus. Tunda migrasi Grid Engine hingga tahap terakhir setelah fase 6J.
