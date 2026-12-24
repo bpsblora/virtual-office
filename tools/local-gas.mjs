@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { today } from "../js/network/repository.js";
 
-export function localGas(source) {
+export function localGas(source, { time = "09:00:00", properties = {} } = {}) {
   const day = today();
   const cache = new Map();
   let locked = false;
@@ -48,12 +48,15 @@ export function localGas(source) {
   }
 
   const services = {
+    PropertiesService: {
+      getScriptProperties: () => ({ getProperty: (key) => properties[key] ?? null }),
+    },
     SpreadsheetApp: { getActive: () => ({ getSheetByName }), flush() {} },
     Utilities: {
       formatDate(_date, zone, pattern) {
         assert.equal(zone, "Asia/Jakarta");
         // Keep tests independent of real office hours.
-        const formats = { "yyyy-MM-dd": day, H: "9", "HH:mm:ss": "09:00:00" };
+        const formats = { "yyyy-MM-dd": day, H: String(Number(time.slice(0, 2))), "HH:mm:ss": time };
         assert(Object.hasOwn(formats, pattern));
         return formats[pattern];
       },

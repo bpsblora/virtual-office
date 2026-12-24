@@ -1,6 +1,7 @@
 import { normalizeAvatar } from "../profile/model.js";
 import { packAvatar } from "../profile/avatar-config.js";
 import { GasSheetsAdapter, MockAdapter, today } from "./repository.js";
+import { sessionDuration, validUntil } from "./session.js";
 export { today } from "./repository.js";
 
 const sessionKey = "sireja.v2.session";
@@ -13,7 +14,12 @@ function locate() {
   return new Promise((resolve, reject) => {
     if (!navigator.geolocation) return reject(Error("Lokasi tidak tersedia di perangkat ini."));
     navigator.geolocation.getCurrentPosition(
-      ({ coords }) => resolve({ lat: coords.latitude, lng: coords.longitude }),
+      ({ coords }) => {
+        const lat = coords?.latitude, lng = coords?.longitude;
+        if (!Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lng) || Math.abs(lng) > 180)
+          return reject(Error("Lokasi tidak valid. Coba lagi."));
+        resolve({ lat, lng });
+      },
       (error) =>
         reject(
           Error(
@@ -54,30 +60,33 @@ export class Office {
       if (this.user && Date.now() >= this.until) this.logout();
       if (!document.hidden) this.read();
     };
-    let saved;
-    try {
-      saved = JSON.parse(sessionStorage.getItem(sessionKey));
-    } catch {}
-    if (!this.demo && saved) {
-      if (saved.until > Date.now()) {
+    if (!this.demo) {
+      let saved;
+      try {
+        const raw = sessionStorage.getItem(sessionKey);
+        if (raw !== null) saved = JSON.parse(raw);
+      } catch {
+        this.logout();
+      }
+      if (validUntil(saved?.until) && typeof saved.token === "string" && saved.token.trim()) {
         const attempt = this.loginVersion + 1;
         try {
           await this.login(saved.token, saved.until);
         } catch {
           if (attempt === this.loginVersion) this.logout();
         }
-      } else this.logout();
+      } else if (saved !== undefined) this.logout();
     }
     await this.read();
     this.unsubscribe?.();
     this.unsubscribe = this.repository.subscribeUpdates(refresh);
   }
-  async login(token, until = Date.now() + 8 * 3600000, signal) {
+  async login(token, until = Date.now() + sessionDuration, signal) {
     const attempt = ++this.loginVersion;
     const result = await this.repository.login(token, signal);
     if (signal?.aborted) return;
     if (attempt !== this.loginVersion) return;
-    if (!result.id || until <= Date.now()) throw Error("Sesi atau identitas pegawai tidak valid.");
+    if (!result.id || !validUntil(until)) throw Error("Sesi atau identitas pegawai tidak valid.");
     if (!this.demo) sessionStorage.setItem(sessionKey, JSON.stringify({ token, until }));
     const raw = (this.demo && this.lastDemo) || result.avatar;
     this.deskNotes = result.deskNotes === true;
@@ -86,9 +95,14 @@ export class Office {
     this.token = token;
     this.until = until;
     this.user = { id: result.id, name: result.nama };
+    clearTimeout(this.expiry);
+    this.expiry = setTimeout(() => this.logout(), Math.max(0, until - Date.now()));
+    this.expiry.unref?.(); // Do not keep a local Node test process alive.
     this.change();
   }
   logout() {
+    clearTimeout(this.expiry);
+    this.until = 0;
     this.loginVersion++;
     this.version++;
     this.deskNotes = false;

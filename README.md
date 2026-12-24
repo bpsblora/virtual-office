@@ -6,7 +6,7 @@ Kantor virtual 2D dengan Phaser 3.90.0, JavaScript biasa dan aset lokal. Folder 
 
 ## Tahapan pengembangan
 
-**Fase 3, 4 dan 4.5 disetujui. Perbaikan [fase 5B.1](docs/fase-5B.1.md) selesai secara lokal di `develop`.** Fase 5C menunggu konfirmasi pemilik. Transaksi asli dan publikasi memerlukan izin tersendiri.
+**Fase 3, 4 dan 4.5 disetujui. Pengujian [fase 5C](docs/fase-5C.md) selesai secara lokal di `develop`.** Fase 5D menunggu konfirmasi pemilik. Transaksi asli dan publikasi memerlukan izin tersendiri.
 
 | Fase | Cakupan | Status |
 | --- | --- | --- |
@@ -15,7 +15,7 @@ Kantor virtual 2D dengan Phaser 3.90.0, JavaScript biasa dan aset lokal. Folder 
 | 3 | Pixel art kantor dan furnitur | Disetujui |
 | 4 | Profil, seragam, kustomisasi dan editor admin | Disetujui |
 | 4.5 | Modernisasi arsitektur dan visual serta persiapan real-time | Disetujui |
-| 5 | Integrasi, pengujian dan publikasi GitHub Pages pengembangan | 5A sampai 5B.1 selesai secara lokal. 5C–5F belum dimulai. |
+| 5 | Integrasi, pengujian dan publikasi GitHub Pages pengembangan | 5A sampai 5C selesai secara lokal. 5D–5F belum dimulai. |
 | 6 | Kantor virtual multi-pengguna dan komunikasi langsung | Setelah fase 5 dan persetujuan pemilik |
 | Tahap akhir | Migrasi navigasi ke Grid Engine | Setelah 6J dan persetujuan pemilik |
 
@@ -52,7 +52,7 @@ Referensi untuk audit 4.5A mencakup [TinyFloor](https://github.com/JittoJoseph/T
 | 5A.1 | [Penyelarasan 48 meja, pemulihan denah lama dan perbaikan pembatalan](docs/fase-5A.1.md) selesai secara lokal. |
 | 5B | [Uji lokal login, reservasi, pembatalan dan profil](docs/fase-5B.md) dengan data sintetis selesai. Temuan privasi ditangani di 5B.1. |
 | 5B.1 | [Privasi catatan meja](docs/fase-5B.1.md) selesai dan diuji di lingkungan lokal. |
-| 5C | Uji verifikasi lokasi, masa sesi pegawai dan hak akses admin. |
+| 5C | [Verifikasi lokasi, sesi pegawai dan akses admin](docs/fase-5C.md) selesai dengan data dan lokasi simulasi. |
 | 5D | Uji di perangkat fisik, periksa tampilan responsif dan ukur performa. |
 | 5E | Siapkan salinan versi sebelumnya dan langkah pemulihan. Publikasikan ke GitHub Pages pengembangan setelah ada izin khusus. |
 | 5F | Periksa hasil publikasi, evaluasi kendala dan tinjau kebutuhan perbaikan atau pemulihan versi sebelumnya. |
@@ -100,7 +100,7 @@ Pertahankan Phaser 3.90.0 dan navigasi saat ini sepanjang fase 5 dan 6. Setelah 
 1. Buka [simulasi lokal](http://127.0.0.1:3000/?demo), klik **Masuk**, lalu pilih **Masuk sebagai demo** tanpa token. Buka **Profil** di kanan atas.
 2. Pada **Karakter** pilih figur cepat atau sesuaikan wajah, kulit dan ekspresi. **Rambut & Hijab** mengatur model serta warna. Memilih hijab juga memilih figur wanita dan menyembunyikan topi.
 3. **Seragam** menyediakan Kantor putih, Kemeja kantor, PDH, Seragam oranye, Batik, Sarung putih dan Sarung batik. Set lengkap mengganti atasan, lengan dan bawahan. Atasan saja mempertahankan bawahan. Atur komponen terpisah di **Pakaian**, termasuk sepatu, lalu tambahkan kacamata, topi, lanyard, kartu ID dan jam di **Aksesori**.
-4. **Aktivitas** memuat status dan catatan maksimal 48 karakter untuk meja yang dipesan hari ini (WIB). Pada backend 5B.1, pegawai yang masuk dapat membaca catatan aktif. GET publik tetap memuat profil dan status tanpa catatan. Pembatalan menghapus catatan. V2 menonaktifkan fitur catatan jika backend belum mendukung pembatasan akses.
+4. **Aktivitas** memuat status dan catatan maksimal 48 karakter untuk meja yang dipesan hari ini (WIB). Mulai backend 5B.1, pegawai yang masuk dapat membaca catatan aktif. GET publik tetap memuat profil dan status tanpa catatan. Pembatalan menghapus catatan. V2 menonaktifkan fitur catatan jika backend belum mendukung pembatasan akses.
 5. Gunakan panah atau **Putar** untuk melihat empat arah. Pilih **Diam**, **Jalan**, **Lari kecil** atau **Duduk**. **Acak** mengganti beberapa pilihan tampilan. **Urungkan perubahan** mengembalikan draf ke profil tersimpan. **Batal** menutup tanpa menyimpan.
 6. Klik **Simpan profil**. Di simulasi, tampilan dan status disimpan di browser per model awal. Saat halaman dimuat ulang, masuk lagi untuk melihatnya. Reservasi dan catatan simulasi tidak bertahan setelah pemuatan ulang. Di mode server, login memuat profil dari Apps Script. Tombol simpan mengirim aksi `avatar` dalam format V1 hingga 400 karakter. Jika ditolak, draf tetap terbuka.
 
@@ -193,7 +193,7 @@ Dari akar proyek, gunakan Node.js 22.7 atau lebih baru untuk menjalankan sembila
 node --test "tests/*.mjs"
 ```
 
-Uji integrasi lokal 5B dijalankan terpisah dengan `node tools/test-5B.mjs` dan memerlukan salinan tepercaya `../backend/fase-5B.1/Code.gs` di luar repositori. Lihat [panduan dan batas pengujian](docs/fase-5B.md#menjalankan-ulang).
+Uji integrasi 5B dan 5C dijalankan terpisah. Gunakan salinan tepercaya `../backend/fase-5C/Code.gs` di luar repositori. Lihat [perintah dan batas verifikasi](docs/fase-5C.md#mengulang-pengujian).
 
 Untuk menguji satu bagian, misalnya profil, gunakan `node tests/profile.mjs`. Acuan kompatibilitas tersimpan di [tests/fixtures/](tests/fixtures/). Jangan menghasilkan ulang acuan dari data V2 yang sedang diuji.
 

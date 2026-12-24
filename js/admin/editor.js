@@ -1,5 +1,6 @@
 import { $ } from "../ui.js";
 import { layoutLogin } from "../network/repository.js";
+import { sessionDuration, validUntil } from "../network/session.js";
 import { createStage } from "./stage.js";
 import { openingRange } from "./layout.js";
 import { catalog, turns } from "./orientation.js";
@@ -25,9 +26,11 @@ export function initAdmin(ui, store) {
     busy = false;
   if (!demo)
     try {
-      until = Number(sessionStorage.getItem(sessionKey)) || 0;
+      const saved = sessionStorage.getItem(sessionKey);
+      if (validUntil(Number(saved))) until = Number(saved);
+      else if (saved !== null) sessionStorage.removeItem(sessionKey);
     } catch {}
-  const authorized = () => demo || until > Date.now();
+  const authorized = () => demo || validUntil(until);
   function expire() {
     until = 0;
     clearTimeout(expiry);
@@ -58,7 +61,7 @@ export function initAdmin(ui, store) {
     try {
       await layoutLogin($("admin-name").value.trim(), $("admin-password").value);
       if (seq !== attempt || !login.open) return;
-      until = Date.now() + 8 * 3600000;
+      until = Date.now() + sessionDuration;
       try {
         sessionStorage.setItem(sessionKey, String(until));
       } catch {}
