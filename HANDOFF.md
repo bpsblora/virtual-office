@@ -2,12 +2,12 @@
 
 Diperbarui 25 Desember 2026 (WIB). Folder ini adalah akar proyek. Simulasi, aset, sumber gambar, pengujian dan pembuat paket situs dapat dijalankan tanpa direktori lama.
 
-**Posisi terakhir** — Fase 3 dan 4 disetujui. Pemilik memberi izin untuk menjalankan fase 4.5 tanpa jeda konfirmasi antarsubfase. Fase 4.5A–D sudah selesai secara lokal di `develop`. Lanjutkan dengan [tinjauan simulasi](README.md#tinjauan-fase-45). **Tunggu konfirmasi pemilik sebelum memulai fase 5 atau mengganti engine.** Belum ada transaksi Google Sheets asli atau publikasi situs.
+**Posisi terakhir** — Fase 3 dan 4 disetujui. Fase 4.5A–D selesai di `develop` dan siap untuk [tinjauan simulasi](README.md#tinjauan-fase-45). **Tunggu konfirmasi pemilik sebelum memulai fase 5.** Migrasi ke Grid Engine ditempatkan paling akhir, setelah fase 6J. Belum ada transaksi Google Sheets asli atau publikasi situs.
 
 ## Riwayat Git
 
 - Riwayat lokal pada cabang `main` dimulai dari commit `f0e7689`, bertag `v2.0.0-alpha.4`. Commit ini memuat 152 berkas hasil pemindahan sebelum revisi dokumentasi. Tag tersebut menandai kondisi awal dan tidak menandakan persetujuan fase 3 dan 4.
-- Remote `origin` mengarah ke [bpsblora/virtual-office](https://github.com/bpsblora/virtual-office). Cadangan publik `sireja-v2` terakhir diverifikasi pada commit `4f5d56f` beserta tag baseline. Perubahan fase 4.5 masih lokal. Jangan mengunggah tanpa izin pemilik.
+- Remote `origin` mengarah ke [cabang cadangan publik sireja-v2](https://github.com/bpsblora/virtual-office/tree/sireja-v2). Hasil implementasi fase 4.5 berakhir di commit `6985577`. Cocokkan `git rev-parse develop` dengan `git ls-remote origin refs/heads/sireja-v2` untuk memeriksa cadangan terbaru. Setiap unggahan berikutnya memerlukan izin pemilik.
 - Cabang `experiment/phaser4` memuat eksperimen 4.5A. Cabang `develop` memuat hasil 4.5A–D. Periksa dengan `git log --oneline --decorate --all` dan `git diff --stat main develop`. Gunakan `git status -sb` untuk memastikan cabang dan perubahan lokal sebelum bekerja.
 
 **Hasil pemeriksaan setelah pemindahan** — Ketujuh kelompok tes lokal lulus. Di `?demo`, karakter berangkat dari lantai 1, tiba dan duduk di TEKNIS-1 di lantai 2. Pembatalan mengembalikan ketersediaan meja. Pemeriksaan jalur editor berhasil untuk semua meja, pintu masuk dan tangga.
@@ -50,11 +50,12 @@ Kode dan aset ikut saat folder disalin. Pengaturan lokal tersimpan per profil br
 | 3 | Pixel art kantor dan furnitur | Disetujui |
 | 4 | Profil, seragam, kustomisasi dan editor admin | Disetujui |
 | 4.5A | [Audit Phaser, navigasi dan Tiled](docs/fase-4.5A.md) | Selesai. Engine aktif tetap 3.90.0 |
-| 4.5B | Pemisahan akses data, status aplikasi, UI dan scene | Selesai lokal |
-| 4.5C | Kartu meja, sorotan, font dan ikon lokal, animasi lingkungan | Selesai lokal |
-| 4.5D | [Kontrak komunikasi dan simulasi zona](docs/fase-4.5D.md) | Selesai lokal, tanpa koneksi langsung |
+| 4.5B | Pemisahan akses data, status aplikasi, UI dan scene | Selesai |
+| 4.5C | Kartu meja, sorotan, font dan ikon lokal, animasi lingkungan | Selesai |
+| 4.5D | [Kontrak komunikasi dan simulasi zona](docs/fase-4.5D.md) | Selesai, tanpa koneksi langsung |
 | 5A–5F | Integrasi, pengujian, publikasi GitHub Pages pengembangan dan evaluasi | Menunggu konfirmasi pemilik |
-| 6A–6J | Kehadiran langsung, komunikasi dan rapat | Dibahas paling akhir |
+| 6A–6J | Kehadiran langsung, komunikasi dan rapat | Setelah fase 5 dan persetujuan pemilik |
+| Tahap akhir | Migrasi navigasi ke Grid Engine | Setelah 6J dan persetujuan pemilik |
 
 Lihat [cakupan tiap subfase](README.md#tahapan-pengembangan). Pertahankan Phaser 3.90.0 dan navigasi saat ini sampai ada keputusan migrasi berdasarkan hasil perbandingan. Pertahankan 45 ID meja lama, 184 rute denah bawaan, kompatibilitas profil, editor dan kontrak API Google Apps Script. Perubahan parameter API atau kolom Sheets memerlukan persetujuan tersendiri.
 
@@ -83,4 +84,4 @@ Pengujian sejauh ini memakai simulasi, respons server tiruan dan emulasi layar s
 
 ## Prompt untuk sesi Codex baru
 
-> Baca HANDOFF.md dan README.md. Lanjutkan dalam bahasa Indonesia. Periksa cabang Git dan jalankan tes lokal. Fase 3 dan 4 disetujui. Bantu saya meninjau hasil fase 4.5A–D pada cabang develop melalui simulasi `?demo`. Pertahankan engine aktif, ID meja, rute, profil, editor dan kontrak API. Tunggu konfirmasi saya sebelum melanjutkan ke fase 5 atau tiap subfase berikutnya. Jangan mengunggah perubahan, menguji transaksi asli atau memublikasikan situs tanpa izin khusus. Bahas fase 6 paling akhir.
+> Baca HANDOFF.md dan README.md. Lanjutkan dalam bahasa Indonesia. Periksa cabang Git dan jalankan tes lokal. Fase 3 dan 4 disetujui. Bantu saya meninjau hasil fase 4.5A–D pada cabang develop melalui simulasi `?demo`. Pertahankan engine aktif, ID meja, rute, profil, editor dan kontrak API. Tunggu konfirmasi saya sebelum melanjutkan ke fase 5 atau tiap subfase berikutnya. Jangan mengunggah perubahan, menguji transaksi asli atau memublikasikan situs tanpa izin khusus. Tunda migrasi Grid Engine hingga tahap terakhir setelah fase 6J.

@@ -6,7 +6,7 @@ Kantor virtual 2D dengan Phaser 3.90.0, JavaScript biasa dan aset lokal. Folder 
 
 ## Tahapan pengembangan
 
-**Fase 3 dan 4 disetujui. Fase 4.5A–D selesai secara lokal di `develop` dan siap ditinjau.** Fase 5 belum dimulai. Tunggu konfirmasi pemilik untuk fase berikutnya. Pengujian transaksi asli dan publikasi memerlukan izin tersendiri.
+**Fase 3 dan 4 disetujui. Fase 4.5A–D selesai di `develop` dan siap ditinjau.** Fase 5 belum dimulai. Tunggu konfirmasi pemilik untuk fase berikutnya. Pengujian transaksi asli dan publikasi memerlukan izin tersendiri.
 
 | Fase | Cakupan | Status |
 | --- | --- | --- |
@@ -14,9 +14,10 @@ Kantor virtual 2D dengan Phaser 3.90.0, JavaScript biasa dan aset lokal. Folder 
 | 2 | Desain karakter dan animasi | Selesai |
 | 3 | Pixel art kantor dan furnitur | Disetujui |
 | 4 | Profil, seragam, kustomisasi dan editor admin | Disetujui |
-| 4.5 | Modernisasi arsitektur dan visual serta persiapan real-time | Selesai lokal, siap ditinjau |
+| 4.5 | Modernisasi arsitektur dan visual serta persiapan real-time | Selesai, siap ditinjau |
 | 5 | Integrasi, pengujian dan publikasi GitHub Pages pengembangan | Setelah 4.5 dan persetujuan pemilik |
-| 6 | Kantor virtual multi-pengguna dan komunikasi langsung | Dibahas paling akhir |
+| 6 | Kantor virtual multi-pengguna dan komunikasi langsung | Setelah fase 5 dan persetujuan pemilik |
+| Tahap akhir | Migrasi navigasi ke Grid Engine | Setelah 6J dan persetujuan pemilik |
 
 Baseline lokal `v2.0.0-alpha.4` menandai kondisi proyek sebelum revisi roadmap. Lihat [riwayat Git dan panduan pemindahan](HANDOFF.md#riwayat-git). Tutup setiap subfase dengan tes regresi, commit terpisah dan laporan berisi berkas yang berubah, hasil tes, cara uji lokal, asumsi serta kendala. Tunggu konfirmasi pemilik untuk melanjutkan.
 
@@ -68,6 +69,10 @@ Rincian teknis berikut akan dibahas setelah fase 5 selesai.
 | 6H | Panggilan video dan berbagi layar. |
 | 6I | Integrasi Google Meet. |
 | 6J | Pengujian beban, keamanan dan evaluasi biaya operasional. |
+
+### Tahap akhir — Migrasi ke Grid Engine
+
+Pertahankan Phaser 3.90.0 dan navigasi saat ini sepanjang fase 5 dan 6. Setelah fase 6J, tinjau kembali [hasil eksperimen 4.5A](docs/fase-4.5A.md) dan kompatibilitas versi bersama pemilik. Migrasi memerlukan persetujuan tersendiri. Uji kembali 184 rute, denah hasil edit, gerak bebas, posisi duduk dan sinkronisasi karakter sebelum mengubah navigasi utama.
 
 ## Tinjauan tahap 3 dan 4
 
@@ -169,7 +174,7 @@ Alamat di atas berlaku jika folder ini menjadi akar server. Jika Anda masih mema
 ## Arsitektur dan batas tahap ini
 
 - **A · Google Apps Script + Google Sheets.** [office.js](js/network/office.js) menangani status meja, login, profil, reservasi dan pembatalan. Endpoint di [config.js](js/network/config.js) mengacu ke deployment Apps Script yang sudah ada. Mode server memerlukan akses ke layanan tersebut. Mode server melakukan penyegaran berkala 30 detik saat tab aktif. Server tetap memutuskan validitas token, ID pegawai, waktu dan lokasi. Token disimpan apa adanya di sessionStorage dengan masa sesi hingga 8 jam. Jangan memasukkan token ke kode, denah atau paket publik.
-- **B · Cloudflare Workers + Durable Objects.** Disiapkan sebagai arah arsitektur tahap akhir. Belum ada Cloudflare Worker, koneksi WebSocket, obrolan, audio WebRTC atau integrasi Google Meet. Detail dan pelaksanaan ditentukan setelah kantor serta alur reservasi selesai.
+- **B · Cloudflare Workers + Durable Objects.** Direncanakan untuk fase 6. Belum ada Cloudflare Worker, koneksi WebSocket, obrolan, audio WebRTC atau integrasi Google Meet. Detail dan pelaksanaan ditentukan setelah kantor serta alur reservasi selesai.
 - **Denah.** [plan.js](js/systems/plan.js) membaca salinan Tiled ortogonal berskala 32 px. Koordinat titik dan offset kursi di V2 dalam piksel. Pertahankan ID lama, 16 di lantai 1 dan 29 di lantai 2. Perbarui posisi label atau dekorasi lobi di modul itu jika tata ruang berubah. [colliders.json](maps/colliders.json) memakai urutan offset x, offset y, lebar, tinggi.
 - **Tampilan.** [OfficeScene.js](js/scenes/OfficeScene.js) mengatur kamera, perpindahan dan animasi. [art.js](js/systems/art.js) dan [architecture.js](js/systems/architecture.js) menyimpan ukuran dan contoh. [pack.js](js/systems/pack.js) memuat serta menggabungkan PNG, [studio.js](js/studio.js) mengatur pratinjau.
 - **Batas pengujian.** Gunakan `?demo` dan respons server tiruan untuk tinjauan lokal. Pengujian terhadap deployment Apps Script asli dijadwalkan pada fase 5 setelah izin pemilik.
