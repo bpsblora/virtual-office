@@ -6,15 +6,15 @@ Kantor virtual 2D dengan Phaser 3.90.0, JavaScript biasa dan aset lokal. Folder 
 
 ## Tahapan pengembangan
 
-**Saat ini, pemilik proyek perlu meninjau [fase 3 dan 4 di simulasi](#tinjauan-tahap-3-dan-4).** Pengembangan fase 4.5A belum dimulai. Setiap fase dan subfase memerlukan konfirmasi pemilik sebelum dimulai. Pengujian transaksi asli dan publikasi memerlukan izin tersendiri.
+**Fase 3 dan 4 disetujui. Fase 4.5A–D selesai secara lokal di `develop` dan siap ditinjau.** Fase 5 belum dimulai. Tunggu konfirmasi pemilik untuk fase berikutnya. Pengujian transaksi asli dan publikasi memerlukan izin tersendiri.
 
 | Fase | Cakupan | Status |
 | --- | --- | --- |
 | 1 | Fondasi Phaser, denah, navigasi, reservasi dasar | Selesai |
 | 2 | Desain karakter dan animasi | Selesai |
-| 3 | Pixel art kantor dan furnitur | Siap ditinjau di simulasi |
-| 4 | Profil, seragam, kustomisasi dan editor admin | Siap ditinjau di simulasi |
-| 4.5 | Modernisasi arsitektur dan visual serta persiapan real-time | Menunggu tinjauan 3 dan 4 serta izin mulai |
+| 3 | Pixel art kantor dan furnitur | Disetujui |
+| 4 | Profil, seragam, kustomisasi dan editor admin | Disetujui |
+| 4.5 | Modernisasi arsitektur dan visual serta persiapan real-time | Selesai lokal, siap ditinjau |
 | 5 | Integrasi, pengujian dan publikasi GitHub Pages pengembangan | Setelah 4.5 dan persetujuan pemilik |
 | 6 | Kantor virtual multi-pengguna dan komunikasi langsung | Dibahas paling akhir |
 
@@ -22,12 +22,20 @@ Baseline lokal `v2.0.0-alpha.4` menandai kondisi proyek sebelum revisi roadmap. 
 
 ### Fase 4.5 — Modernisasi sebelum integrasi
 
-| Subfase | Rencana pekerjaan | Hasil yang akan ditinjau |
+| Subfase | Hasil | Batas dan cara tinjau |
 | --- | --- | --- |
-| 4.5A | Audit Phaser 3.90.0, navigasi kustom dan layer Tiled. Evaluasi kompatibilitas Phaser 4 dan Grid Engine di cabang eksperimen terpisah. | Perbandingan performa, akurasi rute, dampak pada editor dan biaya migrasi. Pemilik memutuskan apakah engine perlu diganti. |
-| 4.5B | Pisahkan akses data melalui `OfficeRepository`, `GasSheetsAdapter` dan `MockAdapter`. Gunakan event bus dan penyimpanan status bersama untuk menghubungkan scene dan UI. | Status reservasi terhubung ke denah lewat ID meja. Simulasi tetap lokal, polling berhenti saat tab tersembunyi dan kontrak Apps Script tetap kompatibel. |
-| 4.5C | Tinjau Pixelify Sans dan pixelarticons. Sempurnakan kartu meja, sorotan, kedalaman furnitur dan animasi ringan seperti uap kopi atau LED. | Keterbacaan formulir dan label, interaksi sentuh, performa desktop dan seluler, dukungan `prefers-reduced-motion` dan penghematan render saat tab tersembunyi. |
-| 4.5D | Dokumentasikan `RealtimeMessage`, `VoiceCallService`, event posisi dan reservasi, zona rapat serta interaksi berdasarkan kedekatan. | Kontrak dan simulasi lokal yang dapat diuji tanpa mengaktifkan WebSocket, WebRTC, mikrofon atau kamera. |
+| 4.5A | [Audit engine dan 184 rute](docs/fase-4.5A.md). Eksperimen pada cabang `experiment/phaser4`. | Phaser 3.90.0 dan navigasi lama tetap aktif. Migrasi memerlukan keputusan pemilik. |
+| 4.5B | [Adaptor GAS dan simulasi](js/network/repository.js), [status bersama](js/network/office.js) dan [event bus](js/events.js). | Periksa pergantian lantai, login, profil, reservasi dan editor. Timer polling berhenti saat tab tersembunyi. |
+| 4.5C | Judul piksel, kontrol kamera, sorotan meja, fasilitas, uap kopi dan lampu server. | Coba tampilan sempit dan pengurangan gerak. Gunakan [panduan simulasi](#tinjauan-tahap-3-dan-4). |
+| 4.5D | [Kontrak pesan, zona dan suara](docs/fase-4.5D.md) dengan simulasi terpisah. | Jalankan `node tests/realtime.mjs`. Koneksi langsung dan perangkat media belum diaktifkan. |
+
+### Tinjauan fase 4.5
+
+1. Muat ulang [simulasi](http://127.0.0.1:3000/?demo) dari cabang `develop`. Arahkan kursor ke meja, cek bingkai dan bandingkan kartu meja tersedia, terisi dan milik sendiri. Coba kontrol kamera pada layar sempit.
+2. Periksa uap di atas cangkir lantai 1 dan lampu rak server dari dekat. Keduanya berhenti di peta penuh atau saat preferensi pengurangan gerak aktif. Aksen mengikuti PNG bawaan tampak depan dan disembunyikan untuk aset pratinjau.
+3. Ulangi pemeriksaan editor, fasilitas dan seragam di bawah. Tes browser opsional memakai profil sementara. Setelah menyiapkan dependensi seperti dalam [panduan audit](docs/fase-4.5A.md), jalankan `node tools/audit-engine.mjs "$lab" --review`. Hasil tangkapan layar disimpan di folder sementara tersebut.
+
+Font judul [Pixelify Sans Bold](vendor/pixel-ui/OFL.txt) dan empat ikon kamera [pixelarticons](vendor/pixel-ui/LICENSE-icons.txt) disajikan secara lokal bersama lisensinya. Formulir dan teks informasi tetap memakai font antarmuka biasa.
 
 Referensi untuk audit 4.5A mencakup [TinyFloor](https://github.com/JittoJoseph/TinyFloor), [tilework](https://github.com/guhcostan/tilework), [Grid Engine](https://github.com/Annoraaq/grid-engine), [SkyOffice](https://github.com/kevinshen56714/SkyOffice), [the-office](https://github.com/ashawareb/the-office), [pixelarticons](https://github.com/halfmage/pixelarticons) dan [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans). Tinjau pola implementasi dan lisensi sebelum mengadopsi aset atau dependensi.
 
@@ -168,7 +176,7 @@ Alamat di atas berlaku jika folder ini menjadi akar server. Jika Anda masih mema
 
 ## Pengujian dan paket GitHub Pages
 
-Dari akar proyek, gunakan Node.js 22.7 atau lebih baru untuk menjalankan tujuh kelompok tes. Semua tes memakai modul bawaan Node.js dan berkas lokal. Alternatif jika npm tersedia adalah `npm test`. Tidak perlu `npm install`.
+Dari akar proyek, gunakan Node.js 22.7 atau lebih baru untuk menjalankan sembilan kelompok tes. Seluruh tes di `tests/` memakai modul bawaan Node.js dan berkas lokal. Alternatif jika npm tersedia adalah `npm test`. Tidak perlu `npm install`.
 
 ```powershell
 node --test "tests/*.mjs"

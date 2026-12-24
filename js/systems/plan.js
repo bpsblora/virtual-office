@@ -35,7 +35,7 @@ const halls = {
   ],
 };
 
-function inside(x, y, poly) {
+export function inside(x, y, poly) {
   let hit = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
     const [a, b] = poly[i],

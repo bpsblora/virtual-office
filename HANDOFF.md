@@ -1,14 +1,14 @@
 # SIREJA V2 · Serah terima pengembangan
 
-Diperbarui 24 Desember 2026. Folder yang berisi berkas ini adalah akar proyek. Namanya boleh diganti. Simulasi, aset, sumber gambar, pengujian dan pembuat paket situs dapat dijalankan tanpa direktori lama.
+Diperbarui 25 Desember 2026 (WIB). Folder ini adalah akar proyek. Simulasi, aset, sumber gambar, pengujian dan pembuat paket situs dapat dijalankan tanpa direktori lama.
 
-**Posisi terakhir** — Fase 1 dan 2 selesai. Fase 3 dan 4 menunggu [tinjauan pemilik di simulasi](README.md#tinjauan-tahap-3-dan-4). Roadmap baru sudah disepakati. **Jangan mulai fase 4.5A atau pengembangan lain tanpa konfirmasi pemilik.** Belum ada pengujian transaksi pada Google Sheets asli maupun penggantian situs.
+**Posisi terakhir** — Fase 3 dan 4 disetujui. Pemilik memberi izin untuk menjalankan fase 4.5 tanpa jeda konfirmasi antarsubfase. Fase 4.5A–D sudah selesai secara lokal di `develop`. Lanjutkan dengan [tinjauan simulasi](README.md#tinjauan-fase-45). **Tunggu konfirmasi pemilik sebelum memulai fase 5 atau mengganti engine.** Belum ada transaksi Google Sheets asli atau publikasi situs.
 
 ## Riwayat Git
 
 - Riwayat lokal pada cabang `main` dimulai dari commit `f0e7689`, bertag `v2.0.0-alpha.4`. Commit ini memuat 152 berkas hasil pemindahan sebelum revisi dokumentasi. Tag tersebut menandai kondisi awal dan tidak menandakan persetujuan fase 3 dan 4.
-- Periksa riwayat dengan `git log --oneline --decorate` dan perubahan sejak baseline dengan `git diff --stat v2.0.0-alpha.4 HEAD`. Saat serah terima, belum ada remote atau cadangan Git di luar komputer ini.
-- Cabang `develop` direncanakan untuk pengembangan setelah disetujui. Gunakan cabang terpisah `experiment/phaser4` jika eksperimen engine disetujui. Jangan mengunggah repositori tanpa izin pemilik.
+- Remote `origin` mengarah ke [bpsblora/virtual-office](https://github.com/bpsblora/virtual-office). Cadangan publik `sireja-v2` terakhir diverifikasi pada commit `4f5d56f` beserta tag baseline. Perubahan fase 4.5 masih lokal. Jangan mengunggah tanpa izin pemilik.
+- Cabang `experiment/phaser4` memuat eksperimen 4.5A. Cabang `develop` memuat hasil 4.5A–D. Periksa dengan `git log --oneline --decorate --all` dan `git diff --stat main develop`. Gunakan `git status -sb` untuk memastikan cabang dan perubahan lokal sebelum bekerja.
 
 **Hasil pemeriksaan setelah pemindahan** — Ketujuh kelompok tes lokal lulus. Di `?demo`, karakter berangkat dari lantai 1, tiba dan duduk di TEKNIS-1 di lantai 2. Pembatalan mengembalikan ketersediaan meja. Pemeriksaan jalur editor berhasil untuk semua meja, pintu masuk dan tangga.
 
@@ -29,7 +29,7 @@ python -m http.server 3000 --bind 127.0.0.1
 node --test "tests/*.mjs"
 ```
 
-Tujuh kelompok tes mencakup rute, editor denah, gerak, profil, jaringan tiruan, alur reservasi dan kelengkapan dependensi lokal. Patokan denah bawaan adalah 45 ID unik dan 184 rute. Tes tunggal dapat dijalankan dengan `node tests/profile.mjs`. Alternatif untuk semuanya adalah `npm test`.
+Sembilan kelompok tes mencakup rute, editor denah, gerak, profil, jaringan tiruan, alur reservasi, kelengkapan dependensi lokal, adaptor dan kontrak real-time. Patokan denah bawaan adalah 45 ID unik dan 184 rute. Tes tunggal dapat dijalankan dengan `node tests/profile.mjs`. Alternatif untuk semuanya adalah `npm test`.
 
 ## Pengaturan yang tersimpan di browser
 
@@ -47,13 +47,13 @@ Kode dan aset ikut saat folder disalin. Pengaturan lokal tersimpan per profil br
 | --- | --- | --- |
 | 1 | Fondasi Phaser, denah, navigasi dan reservasi dasar | Selesai |
 | 2 | Desain karakter dan animasi | Selesai |
-| 3 | Pixel art kantor dan furnitur | Menunggu tinjauan |
-| 4 | Profil, seragam, kustomisasi dan editor admin | Menunggu tinjauan |
-| 4.5A | Audit Phaser, navigasi, peta Tiled dan kelayakan Phaser 4 + Grid Engine | Menunggu tinjauan 3 dan 4 serta izin mulai |
-| 4.5B | Pemisahan akses data, status aplikasi, UI dan scene | Direncanakan |
-| 4.5C | Penyempurnaan visual, interaksi, aksesibilitas dan performa | Direncanakan |
-| 4.5D | Kontrak komunikasi, zona dan simulasi lokal tanpa koneksi langsung | Direncanakan |
-| 5A–5F | Integrasi, pengujian, publikasi GitHub Pages pengembangan dan evaluasi | Setelah 4.5 dan persetujuan pemilik |
+| 3 | Pixel art kantor dan furnitur | Disetujui |
+| 4 | Profil, seragam, kustomisasi dan editor admin | Disetujui |
+| 4.5A | [Audit Phaser, navigasi dan Tiled](docs/fase-4.5A.md) | Selesai. Engine aktif tetap 3.90.0 |
+| 4.5B | Pemisahan akses data, status aplikasi, UI dan scene | Selesai lokal |
+| 4.5C | Kartu meja, sorotan, font dan ikon lokal, animasi lingkungan | Selesai lokal |
+| 4.5D | [Kontrak komunikasi dan simulasi zona](docs/fase-4.5D.md) | Selesai lokal, tanpa koneksi langsung |
+| 5A–5F | Integrasi, pengujian, publikasi GitHub Pages pengembangan dan evaluasi | Menunggu konfirmasi pemilik |
 | 6A–6J | Kehadiran langsung, komunikasi dan rapat | Dibahas paling akhir |
 
 Lihat [cakupan tiap subfase](README.md#tahapan-pengembangan). Pertahankan Phaser 3.90.0 dan navigasi saat ini sampai ada keputusan migrasi berdasarkan hasil perbandingan. Pertahankan 45 ID meja lama, 184 rute denah bawaan, kompatibilitas profil, editor dan kontrak API Google Apps Script. Perubahan parameter API atau kolom Sheets memerlukan persetujuan tersendiri.
@@ -83,4 +83,4 @@ Pengujian sejauh ini memakai simulasi, respons server tiruan dan emulasi layar s
 
 ## Prompt untuk sesi Codex baru
 
-> Baca HANDOFF.md dan README.md di akar proyek SIREJA V2. Lanjutkan dalam bahasa Indonesia. Periksa status Git dan jalankan tes lokal. Bantu saya meninjau fase 3 dan 4 hanya di simulasi `?demo`. Pertahankan ID meja, rute, profil, editor dan kontrak API lama. Tunggu konfirmasi saya sebelum memulai pengembangan, termasuk fase 4.5A, dan sebelum setiap subfase berikutnya. Jangan menguji transaksi asli atau memublikasikan situs tanpa izin khusus dari saya. Bahas fase 6 paling akhir.
+> Baca HANDOFF.md dan README.md. Lanjutkan dalam bahasa Indonesia. Periksa cabang Git dan jalankan tes lokal. Fase 3 dan 4 disetujui. Bantu saya meninjau hasil fase 4.5A–D pada cabang develop melalui simulasi `?demo`. Pertahankan engine aktif, ID meja, rute, profil, editor dan kontrak API. Tunggu konfirmasi saya sebelum melanjutkan ke fase 5 atau tiap subfase berikutnya. Jangan mengunggah perubahan, menguji transaksi asli atau memublikasikan situs tanpa izin khusus. Bahas fase 6 paling akhir.
