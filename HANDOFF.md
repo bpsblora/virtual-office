@@ -2,13 +2,13 @@
 
 Diperbarui 25 Desember 2026 (WIB). Folder ini adalah akar proyek. Simulasi, aset, sumber gambar, pengujian dan pembuat paket situs dapat dijalankan tanpa direktori lama.
 
-**Posisi terakhir** — Pemilik menyetujui fase 3, 4 dan 4.5A–D. [Audit 5A](docs/fase-5A.md) dan [penyelarasan 5A.1](docs/fase-5A.1.md) selesai secara lokal di `develop`. **Tunggu konfirmasi pemilik sebelum memulai 5B atau menerapkan perubahan ke server.** Migrasi ke Grid Engine tetap paling akhir, setelah fase 6J. Belum ada transaksi Google Sheets asli atau publikasi situs.
+**Posisi terakhir** — Pemilik menyetujui fase 3, 4 dan 4.5A–D. [Uji integrasi 5B](docs/fase-5B.md) selesai secara lokal di `develop`. **Tunggu konfirmasi pemilik sebelum memulai 5C atau menerapkan perubahan ke server.** Migrasi ke Grid Engine tetap paling akhir, setelah fase 6J. Belum ada transaksi Google Sheets asli atau publikasi situs.
 
 ## Riwayat Git
 
 - Riwayat lokal pada cabang `main` dimulai dari commit `f0e7689`, bertag `v2.0.0-alpha.4`. Commit ini memuat 152 berkas hasil pemindahan sebelum revisi dokumentasi. Tag tersebut menandai kondisi awal dan tidak menandakan persetujuan fase 3 dan 4.
-- Remote `origin` mengarah ke [cabang cadangan publik sireja-v2](https://github.com/bpsblora/virtual-office/tree/sireja-v2). Hasil implementasi fase 4.5 berakhir di commit `6985577`. Cocokkan `git rev-parse develop` dengan `git ls-remote origin refs/heads/sireja-v2` untuk memeriksa cadangan terbaru. Setiap unggahan berikutnya memerlukan izin pemilik.
-- Cabang `experiment/phaser4` memuat eksperimen 4.5A. Cabang `develop` memuat hasil 4.5A–D. Periksa dengan `git log --oneline --decorate --all` dan `git diff --stat main develop`. Gunakan `git status -sb` untuk memastikan cabang dan perubahan lokal sebelum bekerja.
+- Remote `origin` mengarah ke [cabang cadangan publik sireja-v2](https://github.com/bpsblora/virtual-office/tree/sireja-v2). Cadangan [fase 5A.1](https://github.com/bpsblora/virtual-office/commit/951f4637fb1fd74794ebb6bcdf83a6c5ca8b194c) sudah diverifikasi pada `951f463`. Fase 5B tersimpan lokal. Periksa ujung cabang dengan `git ls-remote origin refs/heads/sireja-v2`. Setiap unggahan berikutnya memerlukan izin pemilik.
+- Cabang `experiment/phaser4` memuat eksperimen 4.5A. Cabang `develop` memuat hasil sampai 5B. Periksa dengan `git log --oneline --decorate --all` dan `git diff --stat main develop`. Gunakan `git status -sb` untuk memastikan cabang dan perubahan lokal sebelum bekerja.
 
 **Hasil pemeriksaan setelah pemindahan** — Ketujuh kelompok tes lokal lulus. Di `?demo`, karakter berangkat dari lantai 1, tiba dan duduk di TEKNIS-1 di lantai 2. Pembatalan mengembalikan ketersediaan meja. Pemeriksaan jalur editor berhasil untuk semua meja, pintu masuk dan tangga.
 
@@ -55,7 +55,8 @@ Kode dan aset ikut saat folder disalin. Pengaturan lokal tersimpan per profil br
 | 4.5D | [Kontrak komunikasi dan simulasi zona](docs/fase-4.5D.md) | Selesai, tanpa koneksi langsung |
 | 5A | [Audit kompatibilitas backend, database dan denah](docs/fase-5A.md) | Selesai secara lokal. Deployment aktif belum diverifikasi. |
 | 5A.1 | [Denah 48 meja, kompatibilitas editor dan pembatalan](docs/fase-5A.1.md) | Selesai secara lokal. Posisi tiga meja baru dapat ditinjau lewat editor. |
-| 5B–5F | Pengujian integrasi, perangkat, publikasi GitHub Pages pengembangan dan evaluasi | Menunggu konfirmasi pemilik |
+| 5B | [Uji integrasi lokal dengan backend 5A.1](docs/fase-5B.md) | Lulus dengan satu temuan privasi catatan. |
+| 5C–5F | Lokasi, sesi, akses admin, perangkat, publikasi GitHub Pages pengembangan dan evaluasi | Menunggu konfirmasi pemilik |
 | 6A–6J | Kehadiran langsung, komunikasi dan rapat | Setelah fase 5 dan persetujuan pemilik |
 | Tahap akhir | Migrasi navigasi ke Grid Engine | Setelah 6J dan persetujuan pemilik |
 
@@ -82,10 +83,10 @@ Pemilik mengonfirmasi `../database/database.xlsx` sebagai ekspor terbaru sebelum
 
 Simulasi `?demo` memakai data contoh lokal. Tanpa `?demo`, aplikasi menggunakan endpoint Google Apps Script yang sudah dikonfigurasi. Mode tersebut memerlukan internet dan layanan Google yang aktif. Login menggunakan token pegawai yang sudah ada. Reservasi, pembatalan, dan penyimpanan profil dapat mengubah data asli. Jangan menaruh token, kata sandi, salinan database atau cadangan pribadi di folder situs.
 
-Pengujian sejauh ini memakai simulasi, respons server tiruan dan emulasi layar sentuh. Uji perangkat fisik, lokasi dan deployment asli masih perlu dilakukan setelah persetujuan. Akses edit Google Sheets tetap dikelola oleh pemilik spreadsheet. Kode backend yang terpasang di Google dan isi spreadsheet tidak disalin ke paket pengembangan.
+Fase 5B memakai dua pegawai sintetis, layanan Google tiruan di memori dan Chrome dengan permintaan lokal. Jalankan `node tools/test-5B.mjs` dari akar V2 dengan salinan `Code.gs` fase 5A.1 tepercaya. GET tanpa token masih menyertakan catatan setelah pindah meja. Tinjau [temuan privasi](docs/fase-5B.md#temuan-privasi-pada-catatan) sebelum memakai data asli. Uji perangkat fisik, lokasi dan deployment asli masih perlu dilakukan setelah persetujuan. Akses edit Google Sheets tetap dikelola oleh pemilik spreadsheet. Kode backend yang terpasang di Google dan isi spreadsheet tidak disalin ke paket pengembangan.
 
 `package_pages.py` membuat ZIP situs dengan daftar berkas terbatas. ZIP itu tidak mencakup pengujian, dokumentasi, atau halaman pemindahan. Gunakan seluruh folder sumber untuk melanjutkan pengembangan. Belum ada WebSocket, obrolan, mikrofon atau rapat langsung.
 
 ## Prompt untuk sesi Codex baru
 
-> Baca HANDOFF.md, README.md dan docs/fase-5A.1.md. Lanjutkan dalam bahasa Indonesia. Periksa cabang Git dan jalankan tes lokal. Fase 4.5 disetujui dan fase 5A.1 selesai secara lokal. Tinjau posisi tiga meja baru pada denah 48 meja melalui simulasi `?demo`. Tunggu konfirmasi saya sebelum memulai 5B atau melanjutkan ke tiap subfase berikutnya. Jangan mengunggah perubahan, melakukan transaksi asli atau memublikasikan situs tanpa izin khusus. Tunda migrasi Grid Engine hingga tahap terakhir setelah fase 6J.
+> Baca HANDOFF.md, README.md dan docs/fase-5B.md. Lanjutkan dalam bahasa Indonesia. Periksa cabang Git dan jalankan tes lokal. Cadangan GitHub sampai fase 5A.1 sudah diverifikasi. Fase 5B selesai secara lokal. Tinjau catatan yang masih terkirim setelah pindah meja. Tunggu konfirmasi saya sebelum memulai 5C atau melanjutkan ke tiap subfase berikutnya. Jangan mengunggah perubahan, melakukan transaksi asli atau memublikasikan situs tanpa izin khusus. Tunda migrasi Grid Engine hingga tahap terakhir setelah fase 6J.
