@@ -5,7 +5,7 @@ Pada 25 Desember 2026, pemilik menyetujui penerbitan [situs simulasi](https://bp
 | Salinan | Isi |
 | --- | --- |
 | `develop` sebelum 5E | `8121482`, hasil 5D.4 beserta riwayat pengembangan |
-| [sireja-v2](https://github.com/bpsblora/virtual-office/tree/sireja-v2) | Cabang utama dan cadangan pengembangan sampai 5C, tetap di `eb74fc7` |
+| [sireja-v2](https://github.com/bpsblora/virtual-office/tree/sireja-v2) | Pada saat publikasi pertama cabang utama berada di `eb74fc7`. Cadangan selanjutnya tercatat di [5F](fase-5F.md). |
 | [gh-pages](https://github.com/bpsblora/virtual-office/commit/28f68d0e1e16f8e2a4b96887e17ae01f3b58fa66) | Commit terpisah `28f68d0` berisi 149 berkas situs termasuk `.nojekyll`. [Proses publikasi berhasil](https://github.com/bpsblora/virtual-office/actions/runs/51791295086). |
 
 ## Batas simulasi
@@ -29,7 +29,7 @@ node --test "tests/*.mjs"
 
 - [Uji paket](../tools/review-5E.mjs) lewat [Chrome lokal](../tools/local-browser.mjs) menguji jalur `/virtual-office/` memakai konfigurasi hasil ekstraksi. Akses tanpa parameter, `?server` dan pilihan karakter tetap dalam simulasi. Login, pemesanan IPDS-6, pembatalan, validasi jalur editor dan kedua halaman galeri lulus. Permintaan ke luar paket diblokir.
 - Sembilan kelompok regresi, 48 ID meja, 196 rute, 18 uji integrasi tiruan, dua alur Chrome 5B–5C, 91 kombinasi tampilan dan pengujian sentuh lulus. Berkas mandiri HP lulus uji tanpa jaringan di Chrome pada PC.
-- Seluruh 149 berkas commit publik cocok dengan ZIP. Sesudah publikasi, sembilan berkas utama di HTTPS cocok dengan salinan lokal, termasuk konfigurasi tanpa endpoint. Chrome menampilkan lencana Simulasi, kanvas dan 14 dari 17 meja tersedia di lantai 1 pada URL utama. Verifikasi ini terbatas pada keberhasilan penerbitan. Evaluasi 5F menunggu izin.
+- Seluruh 149 berkas commit publik cocok dengan ZIP. Sesudah publikasi, sembilan berkas utama di HTTPS cocok dengan salinan lokal, termasuk konfigurasi tanpa endpoint. Chrome menampilkan lencana Simulasi, kanvas dan 14 dari 17 meja tersedia di lantai 1 pada URL utama. Verifikasi ini terbatas pada keberhasilan penerbitan. Hasil evaluasi berikutnya tersedia di [laporan 5F](fase-5F.md).
 
 ## Cadangan dan pemulihan
 

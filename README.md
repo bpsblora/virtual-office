@@ -6,7 +6,7 @@ Kantor virtual 2D dengan Phaser 3.90.0, JavaScript biasa dan aset lokal. Folder 
 
 ## Tahapan pengembangan
 
-**Fase 3, 4 dan 4.5 disetujui. [Fase 5E](docs/fase-5E.md) selesai.** [Buka simulasi publik](https://bpsblora.github.io/virtual-office/) dengan akun contoh, tanpa token atau koneksi Google Sheets. Fase 5F menunggu konfirmasi pemilik. Transaksi asli dan publikasi berikutnya memerlukan izin tersendiri.
+**Fase 3, 4 dan 4.5 disetujui. [Evaluasi fase 5F](docs/fase-5F.md) selesai.** [Buka simulasi publik](https://bpsblora.github.io/virtual-office/) dengan akun contoh, tanpa token atau koneksi Google Sheets. Fase 6 menunggu konfirmasi pemilik. Transaksi asli dan publikasi berikutnya memerlukan izin tersendiri.
 
 | Fase | Cakupan | Status |
 | --- | --- | --- |
@@ -15,7 +15,7 @@ Kantor virtual 2D dengan Phaser 3.90.0, JavaScript biasa dan aset lokal. Folder 
 | 3 | Pixel art kantor dan furnitur | Disetujui |
 | 4 | Profil, seragam, kustomisasi dan editor admin | Disetujui |
 | 4.5 | Modernisasi arsitektur dan visual serta persiapan real-time | Disetujui |
-| 5 | Integrasi, pengujian dan publikasi GitHub Pages pengembangan | 5A sampai 5E selesai. Simulasi terbit. 5F belum dimulai. |
+| 5 | Integrasi, pengujian dan publikasi GitHub Pages pengembangan | 5A sampai 5F selesai. Simulasi terbit dan lulus evaluasi. |
 | 6 | Kantor virtual multi-pengguna dan komunikasi langsung | Setelah fase 5 dan persetujuan pemilik |
 | Tahap akhir | Migrasi navigasi ke Grid Engine | Setelah 6J dan persetujuan pemilik |
 
@@ -54,8 +54,8 @@ Referensi untuk audit 4.5A mencakup [TinyFloor](https://github.com/JittoJoseph/T
 | 5B.1 | [Privasi catatan meja](docs/fase-5B.1.md) selesai dan diuji di lingkungan lokal. |
 | 5C | [Verifikasi lokasi, sesi pegawai dan akses admin](docs/fase-5C.md) selesai dengan data dan lokasi simulasi. |
 | 5D | [Audit responsif, optimasi, uji HP dan perbaikan](docs/fase-5D.md) selesai. Pemilik melaporkan kontrol lancar di HP. Sebanyak 91 kombinasi tampilan dan ukuran layar lulus di Chrome. |
-| 5E | [Cadangan, pemulihan dan publikasi simulasi](docs/fase-5E.md) selesai di `gh-pages`. Cabang cadangan `sireja-v2` tetap di 5C. |
-| 5F | Periksa hasil publikasi, evaluasi kendala dan tinjau kebutuhan perbaikan atau pemulihan versi sebelumnya. |
+| 5E | [Cadangan, pemulihan dan publikasi simulasi](docs/fase-5E.md) selesai di `gh-pages`. Riwayat pengembangan sampai 5E sudah dicadangkan ke `sireja-v2`. |
+| 5F | [Evaluasi simulasi daring](docs/fase-5F.md) selesai. Sebanyak 148 berkas cocok. Versi 5E dipertahankan. [Penilaian penyimpanan data](docs/fase-5F.md#penilaian-penyimpanan-data) memuat rekomendasi sebelum pemakaian nyata. |
 
 ### Fase 6 — Kehadiran dan komunikasi langsung
 
@@ -183,7 +183,7 @@ Alamat di atas berlaku jika folder ini menjadi akar server. Jika Anda masih mema
 - **B · Cloudflare Workers + Durable Objects.** Direncanakan untuk fase 6. Belum ada Cloudflare Worker, koneksi WebSocket, obrolan, audio WebRTC atau integrasi Google Meet. Detail dan pelaksanaan ditentukan setelah kantor serta alur reservasi selesai.
 - **Denah.** [plan.js](js/systems/plan.js) membaca salinan Tiled ortogonal berskala 32 px. Koordinat titik dan offset kursi di V2 dalam piksel. Pertahankan 17 ID di lantai 1 dan 31 di lantai 2. Perbarui posisi label atau dekorasi lobi di modul itu jika tata ruang berubah. [colliders.json](maps/colliders.json) memakai urutan offset x, offset y, lebar, tinggi.
 - **Tampilan.** [OfficeScene.js](js/scenes/OfficeScene.js) mengatur kamera, perpindahan dan animasi. [art.js](js/systems/art.js) dan [architecture.js](js/systems/architecture.js) menyimpan ukuran dan contoh. [pack.js](js/systems/pack.js) memuat serta menggabungkan PNG, [studio.js](js/studio.js) mengatur pratinjau.
-- **Batas pengujian.** Gunakan `?demo` dan respons server tiruan untuk tinjauan lokal. Pengujian terhadap deployment Apps Script asli dijadwalkan pada fase 5 setelah izin pemilik.
+- **Batas pengujian.** Gunakan `?demo` dan respons server tiruan untuk tinjauan lokal. Deployment Apps Script asli belum diuji. Pengujian dengan data asli memerlukan izin pemilik.
 
 ## Pengujian dan paket GitHub Pages
 
