@@ -20,3 +20,22 @@ Jalankan `node tools/performance.mjs` pada lingkungan Chrome yang sama. [Penguku
 Waktu siap diukur tiga kali sampai indikator pemuatan hilang. Pergantian lantai dihitung dari klik hingga dua callback animasi, memakai nilai tengah atas dari enam pengamatan. Memori diukur sesudah pengumpulan sampah. Heap awal sekitar 6,4 MiB. Ukuran ini tidak mencakup seluruh memori kanvas, GPU dan proses browser. Laju `requestAnimationFrame` diukur dua detik per kondisi dengan interval persentil 95 sekitar 8,5 ms. Hasil ini khusus PC uji. Pengujian fisik HP tetap diperlukan.
 
 Aplikasi memuat denah bersama berkas konfigurasi dan mengambil potret bersamaan dengan pose tamu. [Scene kantor](../js/scenes/OfficeScene.js) melewati penghitungan label saat proyeksi tidak berubah. Ketika bergerak, label tetap diperbarui 242 kali dalam sampel dua detik. Perbedaan waktu pindah lantai dan memori bervariasi antarukuran. Belum ada bukti percepatan yang konsisten untuk pergantian lantai.
+
+## 5D.3 · Simulasi di HP
+
+Sambungkan HP dan PC ke Wi-Fi lokal tepercaya yang sama. Periksa alamat IPv4 Wi-Fi pada PC, lalu jalankan perintah berikut dari akar V2. Ganti `ALAMAT_WIFI_PC` dengan alamat tersebut.
+
+```powershell
+node tools/phone-server.mjs ALAMAT_WIFI_PC
+```
+
+[Server sementara](../tools/phone-server.mjs) membutuhkan Python 3 dan Node.js. Server mengikat satu alamat lokal, hanya memberikan halaman demo di tautan acak dan berhenti setelah 20 menit atau saat Ctrl+C. Tidak ada perubahan aturan firewall. Buka tautan terminal langsung di browser HP. Server memuat satu salinan halaman saat mulai. Buat sesi baru untuk melihat perubahan berikutnya.
+
+[Alat pengukuran](../tools/phone.js) mengirimkan ukuran layar, waktu siap, estimasi laju frame selama empat detik, rotasi dan jenis kontrol yang disentuh ke terminal PC. Angka tidak memuat isi formulir atau GPS. Untuk menguji tanpa Wi-Fi, jalankan `python -B tools/phone_demo.py SIREJA-HP.html` dengan nama berkas baru di luar folder situs, pindahkan berkas itu secara privat ke HP lalu buka dengan browser yang mendukung skrip lokal. **Menu lainnya → Hasil uji HP** menampilkan angka di perangkat. Berkas mandiri menggunakan pemeriksaan jalur langsung di halaman karena browser dapat membatasi pemuatan worker dari file lokal.
+
+1. Pastikan lencana Simulasi muncul dan tunggu lima detik.
+2. Gerakkan joystick, seret dan cubit peta, lalu pilih kedua lantai. Putar perangkat dan tunggu lima detik lagi.
+3. Coba masuk sebagai demo, pilih profil, cari meja, pesan, batalkan dan periksa apakah alat editor bisa dijangkau. Jangan memasukkan token pegawai.
+4. Catat perangkat, browser, ukuran layar, waktu muat, laju frame serta kendala. Pengukuran dari berkas mandiri mencakup waktu pemrosesan aset tertanam sehingga tidak dapat dibandingkan langsung dengan waktu muat situs biasa.
+
+Pengujian lokal mencakup pemuatan berkas tanpa jaringan, login simulasi, validasi jalur editor dan pembatasan akses server. Kunjungan dari browser PC saja tidak menjadi bukti uji HP fisik.
