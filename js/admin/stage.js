@@ -35,7 +35,9 @@ export function createStage(canvas, pack, events) {
       });
   }
   function view() {
-    scale = Math.min(w / 1740, Math.max(h - 76, h * 0.8) / 1410) * zoom;
+    // Short canvases have a separate toolbar above the map.
+    const usable = h < 300 ? h - 8 : Math.max(h - 76, h * 0.8);
+    scale = Math.min(w / 1740, Math.max(1, usable) / 1410) * zoom;
     cx = clamp(cx, 192, 1792);
     cy = clamp(cy, 192, 1472);
     events.zoom(zoom);

@@ -3,8 +3,8 @@ import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { withLocalBrowser } from "./local-browser.mjs";
 
-const sizes = [[320, 568], [360, 640], [390, 844], [430, 932], [568, 320], [667, 375],
-  [844, 390], [932, 430], [768, 1024], [1024, 768], [1366, 768]];
+const sizes = [[320, 568], [360, 640], [384, 714], [390, 844], [430, 932], [568, 320], [667, 375],
+  [714, 384], [844, 390], [932, 430], [768, 1024], [1024, 768], [1366, 768]];
 const folder = process.argv[2];
 if (folder) mkdirSync(folder, { recursive: true });
 const failures = [];
@@ -16,9 +16,24 @@ await withLocalBrowser(null, async ({ page, origin, click }) => {
     for (const [width, height] of sizes) {
       await page.setViewportSize({ width, height });
       await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
-      const issues = await page.evaluate(({ selectors, controls }) => {
+      const issues = await page.evaluate(({ view, selectors, controls }) => {
         const found = [];
         const rects = [];
+        const bounds = s => document.querySelector(s).getBoundingClientRect();
+        if (view === "editor" && (innerHeight <= 520 || innerWidth <= 680)) {
+          const map = bounds("#ed-map");
+          for (const bar of [".ed-zoom", ".ed-history"]) {
+            if (bounds(bar).bottom > map.top + 1) found.push(bar + " covers map");
+          }
+          if (bounds("#ed-y").bottom > bounds("#ed-panel").bottom + 1)
+            found.push("coordinate clipped");
+        }
+        if (view === "signed" && innerWidth <= 560) {
+          const toast = document.querySelector("#toast");
+          toast.hidden = false;
+          toast.textContent = "Selamat datang, Pengguna demo";
+          if (bounds("#toast").right > bounds(".camera-tools").left) found.push("toast overlaps camera");
+        }
         for (const selector of selectors) {
           const el = document.querySelector(selector);
           if (!el) throw Error(selector);
@@ -41,7 +56,7 @@ await withLocalBrowser(null, async ({ page, origin, click }) => {
           rects.push([selector, r]);
         }
         return found;
-      }, { selectors, controls });
+      }, { view, selectors, controls });
       if (issues.length) failures.push([view, width, height, issues]);
       if (folder && [320, 390, 568, 844].includes(width))
         await page.screenshot({ path: resolve(folder, view + "-" + width + ".png") });

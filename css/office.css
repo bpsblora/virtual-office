@@ -838,7 +838,8 @@
   .office #toast {
     left: 50%;
     bottom: calc(var(--bottom) + 119px);
-    max-width: 80%;
+    max-width: calc(100% - 144px);
+    overflow-wrap: anywhere;
   }
 }
 @media (max-width: 365px) {
@@ -866,7 +867,7 @@
 }
 @media (max-height: 520px) and (orientation: landscape) {
   .office header {
-    padding-block: 4px;
+    padding-block: max(4px, env(safe-area-inset-top)) 4px;
   }
   .office main {
     --g: 8px;

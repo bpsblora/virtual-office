@@ -40,4 +40,4 @@ node tools/review-5C.mjs
 
 Lokasi dan jam disimulasikan. Akurasi GPS, kebijakan izin perangkat fisik, jaringan, penghentian sementara tab oleh sistem operasi dan respons deployment Google belum diverifikasi. Batas delapan jam mengatur sesi browser. Token pegawai di backend tetap mengikuti data pegawai. Login admin mengatur antarmuka editor lokal. Penyimpanan denah dilakukan di browser dan hak publikasi dikelola terpisah.
 
-Periksa pasangan deployment dan spreadsheet serta akses versi lama sebelum memakai data asli. Fase 5D menunggu persetujuan pemilik.
+Periksa pasangan deployment dan spreadsheet serta akses versi lama sebelum memakai data asli. Hasil uji antarmuka pada HP tercatat di [fase 5D](fase-5D.md).
