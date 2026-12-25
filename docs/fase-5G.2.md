@@ -64,4 +64,4 @@ Kasus berikut adalah spesifikasi pengujian dengan identitas dan layanan tiruan. 
 
 Hasil regresi 25 Desember 2026 mencakup sembilan kelompok tes proyek, 48 ID meja, 196 rute, 18 uji integrasi tiruan dan dua alur Chrome lokal. Semuanya lulus. Ulangi regresi dengan `node --test "tests/*.mjs"` dan [perintah uji tiruan 5C](fase-5C.md#mengulang-pengujian). Hasilnya menilai perilaku yang sudah ada. Rancangan ini belum mengubah kode autentikasi, denah, API, Google Sheets, hak akses, infrastruktur atau situs. Sebelum implementasi, minta keputusan TI tentang penyedia identitas, bukti persetujuan penempatan data, masa sesi, pembaca catatan dan retensi. Jangan meminta token, kata sandi atau data pegawai asli untuk kajian.
 
-Tahap berikutnya adalah 5G.3, rancangan basis data dan strategi migrasi setelah konfirmasi pemilik.
+Lihat [rancangan basis data dan strategi migrasi 5G.3](fase-5G.3.md) untuk penerapan prinsip akses ini dalam rancangan berikutnya.

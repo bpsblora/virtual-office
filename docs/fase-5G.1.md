@@ -23,6 +23,8 @@ Kapasitas Cloudflare dan media fase 6 belum termasuk simulasi biaya ini. [Worker
 
 ## Perkiraan berdasarkan perilaku aplikasi
 
+**Pembaruan 5G.3** — Gunakan [skenario sesi pendek](fase-5G.3.md#pola-pemakaian-dan-dampak-biaya) untuk reservasi awal, briefing tim dan hari WFA. Delapan jam di sini merupakan pembanding untuk tab yang terus terlihat.
+
 [Klien saat ini](../js/network/repository.js) memperbarui status setiap 30 detik ketika tab terlihat. [Kalkulator lokal](../tools/cost-5G.mjs) menggunakan 48 ID meja bawaan, nama dan ID sintetis, tiga model avatar bawaan V2 tanpa catatan, serta bentuk respons daftar meja 5C. Setiap skenario mengasumsikan jumlah meja terisi sama dengan jumlah tab aktif, delapan jam per hari dan 22 hari kerja. Angka 48 adalah jumlah meja, bukan hasil pengukuran jumlah pegawai atau koneksi.
 
 | Tab | Permintaan per hari | Per bulan | JSON lengkap (GB/bulan) | JSON lengkap dengan gzip (GB/bulan) | Hanya ID meja terisi (GB/bulan) |
