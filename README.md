@@ -6,7 +6,7 @@ Kantor virtual 2D dengan Phaser 3.90.0, JavaScript biasa dan aset lokal. Folder 
 
 ## Tahapan pengembangan
 
-**Fase 3, 4 dan 4.5 disetujui. [Evaluasi fase 5F](docs/fase-5F.md) selesai.** [Buka simulasi publik](https://bpsblora.github.io/virtual-office/) dengan akun contoh, tanpa token atau koneksi Google Sheets. Pemilik menyetujui target biaya operasional tambahan Rp0 per bulan dan pengerjaan 5G.1–5G.2. [Evaluasi 5G.1](docs/fase-5G.1.md) selesai. 5G.3 dan fase 6 menunggu konfirmasi. Transaksi asli dan publikasi berikutnya memerlukan izin tersendiri.
+**Fase 3, 4 dan 4.5 disetujui. [Evaluasi fase 5F](docs/fase-5F.md) selesai.** [Buka simulasi publik](https://bpsblora.github.io/virtual-office/) dengan akun contoh, tanpa token atau koneksi Google Sheets. [Evaluasi 5G.1](docs/fase-5G.1.md) dan [rancangan 5G.2](docs/fase-5G.2.md) selesai dengan target biaya operasional tambahan Rp0 per bulan. 5G.3 dan fase 6 menunggu konfirmasi. Transaksi asli dan publikasi berikutnya memerlukan izin tersendiri.
 
 | Fase | Cakupan | Status |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ Kantor virtual 2D dengan Phaser 3.90.0, JavaScript biasa dan aset lokal. Folder 
 | 4 | Profil, seragam, kustomisasi dan editor admin | Disetujui |
 | 4.5 | Modernisasi arsitektur dan visual serta persiapan real-time | Disetujui |
 | 5 | Integrasi, pengujian dan publikasi GitHub Pages pengembangan | 5A sampai 5F selesai. Simulasi terbit dan lulus evaluasi. |
-| 5G | Arsitektur, biaya, autentikasi dan persiapan migrasi | 5G.1 selesai. 5G.2 disetujui untuk dikerjakan. |
+| 5G | Arsitektur, biaya, autentikasi dan persiapan migrasi | 5G.1 dan 5G.2 selesai. 5G.3–5G.5 belum dimulai. |
 | 6 | Kantor virtual multi-pengguna dan komunikasi langsung | Setelah evaluasi 5G dan persetujuan pemilik |
 | Tahap akhir | Migrasi navigasi ke Grid Engine | Setelah 6J dan persetujuan pemilik |
 
@@ -65,7 +65,7 @@ Targetnya **Rp0 biaya operasional tambahan per bulan**. Utamakan perangkat lunak
 | Subfase | Hasil atau rencana |
 | --- | --- |
 | 5G.1 | [Evaluasi arsitektur, biaya dan kebijakan instansi](docs/fase-5G.1.md) selesai. Jalankan `node tools/cost-5G.mjs` untuk mengulang perkiraan lokal. |
-| 5G.2 | Rancang autentikasi, sesi, akses dan perlindungan data. Disetujui untuk dikerjakan. |
+| 5G.2 | [Rancangan autentikasi, sesi, hak akses dan perlindungan data](docs/fase-5G.2.md) selesai. SSO dan sesi server belum diterapkan. |
 | 5G.3 | Rancang basis data dan strategi migrasi, termasuk kompatibilitas serta pemulihan. Menunggu konfirmasi. |
 | 5G.4 | Uji migrasi dan pemulihan dengan data sintetis. Menunggu konfirmasi. |
 | 5G.5 | Evaluasi hasil, biaya dan kesiapan operasi. Pemilik memutuskan penerapan, penundaan atau penyesuaian. |
@@ -192,7 +192,7 @@ Alamat di atas berlaku jika folder ini menjadi akar server. Jika Anda masih mema
 
 ## Arsitektur dan batas tahap ini
 
-- **A · Google Apps Script + Google Sheets.** [office.js](js/network/office.js) menangani status meja, login, profil, reservasi dan pembatalan. Endpoint di [config.js](js/network/config.js) mengacu ke deployment Apps Script yang sudah ada. Mode server memerlukan akses ke layanan tersebut. Mode server melakukan penyegaran berkala 30 detik saat tab aktif. Server tetap memutuskan validitas token, ID pegawai, waktu dan lokasi. Token disimpan apa adanya di sessionStorage dengan masa sesi hingga 8 jam. Jangan memasukkan token ke kode, denah atau paket publik.
+- **A · Google Apps Script + Google Sheets.** [office.js](js/network/office.js) menangani status meja, login, profil, reservasi dan pembatalan. Endpoint di [config.js](js/network/config.js) mengacu ke deployment Apps Script yang sudah ada. Mode server memerlukan akses ke layanan tersebut. Mode server melakukan penyegaran berkala 30 detik saat tab aktif. Server tetap memutuskan validitas token, ID pegawai, waktu dan lokasi. Dalam mode server saat ini, klien menyimpan token apa adanya di `sessionStorage`. Batas delapan jam di browser tidak mencabut token pegawai pada salinan backend 5C. [Rancangan 5G.2](docs/fase-5G.2.md) mengusulkan verifikasi identitas dan kedaluwarsa sesi di server. Jangan memasukkan token ke kode, denah atau paket publik.
 - **B · Cloudflare Workers + Durable Objects.** Direncanakan untuk fase 6. Belum ada Cloudflare Worker, koneksi WebSocket, obrolan, audio WebRTC atau integrasi Google Meet. Detail dan pelaksanaan ditentukan setelah kantor serta alur reservasi selesai.
 - **Denah.** [plan.js](js/systems/plan.js) membaca salinan Tiled ortogonal berskala 32 px. Koordinat titik dan offset kursi di V2 dalam piksel. Pertahankan 17 ID di lantai 1 dan 31 di lantai 2. Perbarui posisi label atau dekorasi lobi di modul itu jika tata ruang berubah. [colliders.json](maps/colliders.json) memakai urutan offset x, offset y, lebar, tinggi.
 - **Tampilan.** [OfficeScene.js](js/scenes/OfficeScene.js) mengatur kamera, perpindahan dan animasi. [art.js](js/systems/art.js) dan [architecture.js](js/systems/architecture.js) menyimpan ukuran dan contoh. [pack.js](js/systems/pack.js) memuat serta menggabungkan PNG, [studio.js](js/studio.js) mengatur pratinjau.
