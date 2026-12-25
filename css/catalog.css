@@ -1,0 +1,212 @@
+article {
+  max-width: 1080px;
+  margin: 36px auto 100px;
+  padding: 0 22px;
+}
+nav {
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  font-size: 14px;
+}
+nav a {
+  text-decoration: none;
+}
+nav a:hover {
+  text-decoration: underline;
+}
+.intro {
+  display: flex;
+  align-items: center;
+  gap: 45px;
+  padding: 34px 48px;
+  margin-bottom: 24px;
+  background: #123f38;
+  color: white;
+  border-radius: 24px;
+}
+.intro small {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  font-weight: bold;
+  color: #91dec5;
+}
+.intro p {
+  color: #e1f1eb;
+  margin: 12px 0 20px;
+  max-width: 670px;
+}
+.intro b {
+  color: white;
+}
+.intro a {
+  display: inline-block;
+  background: #ffe3a6;
+  border-radius: 10px;
+  padding: 12px 18px;
+  text-decoration: none;
+  font-size: 14px;
+  color: #374531;
+}
+figure {
+  margin: 0;
+  flex: 1;
+  text-align: center;
+  min-width: 132px;
+}
+figcaption {
+  font-size: 12px;
+  margin-top: 5px;
+  color: #c8f4e5;
+}
+canvas {
+  image-rendering: pixelated;
+  display: block;
+  margin: auto;
+}
+#avatar {
+  width: 96px;
+  background: #f6f1dc;
+}
+h1 {
+  font-size: clamp(29px, 4vw, 46px);
+  margin: 9px 0 0;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+h2 {
+  font-size: 27px;
+}
+h3 {
+  font: 600 15px monospace;
+  color: var(--green);
+  margin: 22px 0 12px;
+  overflow-wrap: anywhere;
+}
+section {
+  padding-top: 32px;
+  margin-top: 26px;
+  border-top: 1px solid var(--line);
+}
+p,
+li {
+  font-size: 16px;
+  line-height: 1.65;
+  color: #465f5a;
+  max-width: 880px;
+  overflow-wrap: anywhere;
+}
+b {
+  color: #1f4239;
+}
+li {
+  margin-bottom: 6px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(181px, 1fr));
+  gap: 12px;
+}
+.card {
+  border-radius: 15px;
+  margin: 0;
+  min-width: 0;
+  background: white;
+  padding: 10px;
+  break-inside: avoid;
+}
+.card div {
+  display: grid;
+  place-items: center;
+  background: repeating-conic-gradient(#e6ece6 0 25%, #f5f6ee 0 50%) 0 0/18px 18px;
+  margin: 0 0 10px;
+  height: 142px;
+  border-radius: 9px;
+}
+.card canvas {
+  max-height: 132px;
+  max-width: 96%;
+  object-fit: contain;
+}
+.card strong {
+  font: 600 13px monospace;
+  overflow-wrap: anywhere;
+}
+.card p {
+  font-size: 13px;
+  line-height: 1.4;
+  margin: 4px 0 8px;
+}
+.card button {
+  font-size: 12px;
+  padding: 4px 9px;
+  min-height: 34px;
+  border-radius: 8px;
+  margin: 2px 5px 0 0;
+}
+details {
+  background: white;
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  margin: 16px 0;
+}
+summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+pre {
+  background: #193630;
+  color: #ebfaea;
+  border-radius: 12px;
+  padding: 16px;
+  overflow: auto;
+}
+@media (max-width: 630px) {
+  article {
+    padding: 0 12px;
+    margin-top: 12px;
+  }
+  .intro {
+    padding: 22px;
+    gap: 12px;
+    display: block;
+  }
+  figure {
+    margin-top: 20px;
+  }
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+    gap: 8px;
+  }
+  .card {
+    padding: 8px;
+  }
+  .card button {
+    padding: 6px;
+    margin-right: 4px;
+  }
+  p,
+  li {
+    font-size: 15px;
+  }
+  ol,
+  ul {
+    padding-left: 22px;
+  }
+}
+@media print {
+  .card button,
+  header,
+  nav,
+  .intro a {
+    display: none;
+  }
+  .intro {
+    background: white;
+    color: black;
+  }
+  .intro p,
+  .intro b {
+    color: black;
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "character": {
+    "stand": [
+      "characters/base/stand.png"
+    ],
+    "idle": [
+      "characters/base/idle.png"
+    ],
+    "walk": [
+      "characters/base/walk.png"
+    ],
+    "run": [
+      "characters/base/run.png"
+    ],
+    "sit": [
+      "characters/base/sit.png"
+    ]
+  },
+  "office": {
+    "parket": "tilesets/parket.png",
+    "karpet-biru": "tilesets/karpet-biru.png",
+    "karpet-hijau": "tilesets/karpet-hijau.png",
+    "karpet-ungu": "tilesets/karpet-ungu.png",
+    "karpet-merah": "tilesets/karpet-merah.png",
+    "ubin": "tilesets/ubin.png",
+    "rumput": "tilesets/rumput.png",
+    "dinding-utara": "tilesets/dinding-utara.png",
+    "dinding-dalam": "tilesets/dinding-dalam.png",
+    "dinding-selatan": "tilesets/dinding-selatan.png",
+    "dinding-tegak": "tilesets/dinding-tegak.png",
+    "jendela-utara": "tilesets/jendela-utara.png",
+    "jendela-datar": "tilesets/jendela-datar.png",
+    "jendela-tegak": "tilesets/jendela-tegak.png",
+    "pintu-datar": "tilesets/pintu-datar.png",
+    "pintu-tegak": "tilesets/pintu-tegak.png",
+    "jalan-masuk": "tilesets/jalan-masuk.png",
+    "semak": "tilesets/semak.png",
+    "permadani": "tilesets/permadani.png",
+    "tangga-1": "furniture/tangga-1.png",
+    "tangga-2": "furniture/tangga-2.png",
+    "meja_E": "furniture/meja_E.png",
+    "kursi_E": "furniture/kursi_E.png",
+    "meja_kecil_N": "furniture/meja_kecil_N.png",
+    "kursi_N": "furniture/kursi_N.png",
+    "meja_kosong_N": "furniture/meja_kosong_N.png",
+    "meja_kosong_E": "furniture/meja_kosong_E.png",
+    "meja_N": "furniture/meja_N.png",
+    "meja_W": "furniture/meja_W.png",
+    "kursi_W": "furniture/kursi_W.png",
+    "server": "furniture/server.png",
+    "lemari": "furniture/lemari.png",
+    "rak_dokumen": "furniture/rak_dokumen.png",
+    "rak_meja_kecil": "furniture/rak_meja_kecil.png",
+    "sofa": "furniture/sofa.png",
+    "meja-kopi": "furniture/meja-kopi.png",
+    "tanaman": "furniture/tanaman.png",
+    "meja_lebar_W": "furniture/meja_lebar_W.png",
+    "kubikel_kosong_k3": "furniture/kubikel_kosong_k3.png",
+    "kubikel_kosong_k2": "furniture/kubikel_kosong_k2.png",
+    "kubikel_kosong_k1": "furniture/kubikel_kosong_k1.png",
+    "kubikel_kosong_k0": "furniture/kubikel_kosong_k0.png",
+    "kubikel_k0": "furniture/kubikel_k0.png",
+    "meja_kosong_S": "furniture/meja_kosong_S.png",
+    "kursi_S": "furniture/kursi_S.png",
+    "kubikel_k3": "furniture/kubikel_k3.png",
+    "kubikel_k1": "furniture/kubikel_k1.png",
+    "meja_kosong_y": "furniture/meja_kosong_y.png",
+    "meja_kecil_E": "furniture/meja_kecil_E.png",
+    "kamar_mandi": "furniture/kamar_mandi.png"
+  },
+  "portraits": {
+    "pria": [
+      "characters/review/pria0.png",
+      "characters/review/pria1.png",
+      "characters/review/pria2.png",
+      "characters/review/pria3.png"
+    ],
+    "wanita": [
+      "characters/review/wanita0.png",
+      "characters/review/wanita1.png",
+      "characters/review/wanita2.png",
+      "characters/review/wanita3.png"
+    ],
+    "hijab": [
+      "characters/review/hijab0.png",
+      "characters/review/hijab1.png",
+      "characters/review/hijab2.png",
+      "characters/review/hijab3.png"
+    ]
+  },
+  "variants": {
+    "wanita": {
+      "stand": [
+        "characters/review/wanita0.png"
+      ],
+      "idle": [
+        "characters/wanita/idle.png"
+      ],
+      "walk": [
+        "characters/wanita/walk.png"
+      ],
+      "run": [
+        "characters/wanita/run.png"
+      ],
+      "sit": [
+        "characters/wanita/sit.png"
+      ]
+    },
+    "hijab": {
+      "stand": [
+        "characters/review/hijab0.png"
+      ],
+      "idle": [
+        "characters/hijab/idle.png"
+      ],
+      "walk": [
+        "characters/hijab/walk.png"
+      ],
+      "run": [
+        "characters/hijab/run.png"
+      ],
+      "sit": [
+        "characters/hijab/sit.png"
+      ]
+    }
+  },
+  "footLock": true
+}

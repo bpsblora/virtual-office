@@ -1,0 +1,2216 @@
+{
+  "compressionlevel": -1,
+  "height": 52,
+  "width": 62,
+  "infinite": false,
+  "layers": [
+    {
+      "id": 1,
+      "name": "lantai",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 42,
+          "name": "lantai2",
+          "type": "lantai",
+          "x": 1792,
+          "y": 1472,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": -1600,
+              "y": 0
+            },
+            {
+              "x": -1600,
+              "y": -1280
+            },
+            {
+              "x": 0,
+              "y": -1280
+            }
+          ],
+          "properties": [
+            {
+              "name": "lantai",
+              "type": "string",
+              "value": "beton"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": 2,
+      "name": "ruang",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 43,
+          "name": "Tata Usaha",
+          "type": "ruang",
+          "x": 896,
+          "y": 1472,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": -896
+            },
+            {
+              "x": -704,
+              "y": -896
+            },
+            {
+              "x": -704,
+              "y": 0
+            }
+          ],
+          "properties": [
+            {
+              "name": "warna",
+              "type": "string",
+              "value": "#f5d0d8"
+            },
+            {
+              "name": "lantai",
+              "type": "string",
+              "value": "kayu"
+            }
+          ]
+        },
+        {
+          "id": 44,
+          "name": "Teknis",
+          "type": "ruang",
+          "x": 1792,
+          "y": 1472,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": -1280
+            },
+            {
+              "x": -576,
+              "y": -1280
+            },
+            {
+              "x": -576,
+              "y": -384
+            },
+            {
+              "x": -896,
+              "y": -384
+            },
+            {
+              "x": -896,
+              "y": 0
+            }
+          ],
+          "properties": [
+            {
+              "name": "warna",
+              "type": "string",
+              "value": "#e6dcf5"
+            },
+            {
+              "name": "lantai",
+              "type": "string",
+              "value": "karpet"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": 3,
+      "name": "dinding",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 45,
+          "name": "dinding",
+          "type": "dinding",
+          "x": 1792,
+          "y": 1472,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": -1600,
+              "y": 0
+            },
+            {
+              "x": -1600,
+              "y": -1280
+            },
+            {
+              "x": 0,
+              "y": -1280
+            },
+            {
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "properties": [
+            {
+              "name": "tipe",
+              "type": "string",
+              "value": "luar"
+            }
+          ]
+        },
+        {
+          "id": 46,
+          "name": "dinding",
+          "type": "dinding",
+          "x": 896,
+          "y": 1472,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": -384
+            },
+            {
+              "x": 320,
+              "y": -384
+            },
+            {
+              "x": 320,
+              "y": -693
+            }
+          ],
+          "properties": [
+            {
+              "name": "tipe",
+              "type": "string",
+              "value": "dalam"
+            }
+          ]
+        },
+        {
+          "id": 47,
+          "name": "dinding",
+          "type": "dinding",
+          "x": 1216,
+          "y": 672,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": -480
+            }
+          ],
+          "properties": [
+            {
+              "name": "tipe",
+              "type": "string",
+              "value": "dalam"
+            }
+          ]
+        },
+        {
+          "id": 48,
+          "name": "dinding",
+          "type": "dinding",
+          "x": 1024,
+          "y": 1088,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": -192
+            },
+            {
+              "x": 96,
+              "y": -192
+            }
+          ],
+          "properties": [
+            {
+              "name": "tipe",
+              "type": "string",
+              "value": "dalam"
+            }
+          ]
+        },
+        {
+          "id": 49,
+          "name": "dinding",
+          "type": "dinding",
+          "x": 896,
+          "y": 1088,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": -128
+            }
+          ],
+          "properties": [
+            {
+              "name": "tipe",
+              "type": "string",
+              "value": "dalam"
+            }
+          ]
+        },
+        {
+          "id": 50,
+          "name": "dinding",
+          "type": "dinding",
+          "x": 896,
+          "y": 896,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 128,
+              "y": 0
+            }
+          ],
+          "properties": [
+            {
+              "name": "tipe",
+              "type": "string",
+              "value": "dalam"
+            }
+          ]
+        },
+        {
+          "id": 51,
+          "name": "dinding",
+          "type": "dinding",
+          "x": 896,
+          "y": 896,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": -224
+            }
+          ],
+          "properties": [
+            {
+              "name": "tipe",
+              "type": "string",
+              "value": "dalam"
+            }
+          ]
+        },
+        {
+          "id": 52,
+          "name": "dinding",
+          "type": "dinding",
+          "x": 896,
+          "y": 576,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": -704,
+              "y": 0
+            }
+          ],
+          "properties": [
+            {
+              "name": "tipe",
+              "type": "string",
+              "value": "dalam"
+            }
+          ]
+        },
+        {
+          "id": 53,
+          "name": "dinding",
+          "type": "dinding",
+          "x": 288,
+          "y": 448,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 224,
+              "y": 0
+            },
+            {
+              "x": 224,
+              "y": -256
+            }
+          ],
+          "properties": [
+            {
+              "name": "tipe",
+              "type": "string",
+              "value": "dalam"
+            }
+          ]
+        },
+        {
+          "id": 54,
+          "name": "dinding",
+          "type": "dinding",
+          "x": 800,
+          "y": 448,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": -96,
+              "y": 0
+            },
+            {
+              "x": -96,
+              "y": -256
+            }
+          ],
+          "properties": [
+            {
+              "name": "tipe",
+              "type": "string",
+              "value": "dalam"
+            }
+          ]
+        },
+        {
+          "id": 55,
+          "name": "dinding",
+          "type": "dinding",
+          "x": 896,
+          "y": 192,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 256
+            }
+          ],
+          "properties": [
+            {
+              "name": "tipe",
+              "type": "string",
+              "value": "dalam"
+            }
+          ]
+        },
+        {
+          "id": 56,
+          "name": "dinding",
+          "type": "dinding",
+          "x": 704,
+          "y": 448,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": -192,
+              "y": 0
+            }
+          ],
+          "properties": [
+            {
+              "name": "tipe",
+              "type": "string",
+              "value": "dalam"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": 4,
+      "name": "pintu",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 57,
+          "name": "pintu",
+          "type": "pintu",
+          "x": 1216,
+          "y": 672,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 107
+            }
+          ]
+        },
+        {
+          "id": 58,
+          "name": "pintu",
+          "type": "pintu",
+          "x": 1216,
+          "y": 896,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": -96,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "id": 59,
+          "name": "pintu",
+          "type": "pintu",
+          "x": 896,
+          "y": 576,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 96
+            }
+          ]
+        },
+        {
+          "id": 60,
+          "name": "pintu",
+          "type": "pintu",
+          "x": 896,
+          "y": 896,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 64
+            }
+          ]
+        },
+        {
+          "id": 61,
+          "name": "pintu",
+          "type": "pintu",
+          "x": 896,
+          "y": 448,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": -96,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "id": 62,
+          "name": "pintu",
+          "type": "pintu",
+          "x": 288,
+          "y": 448,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": -96,
+              "y": 0
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": 5,
+      "name": "meja",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 1,
+          "name": "tu-1",
+          "type": "meja",
+          "x": 416,
+          "y": 1280,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "meja_lebar_W"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": -64
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "tu-2",
+          "type": "meja",
+          "x": 384,
+          "y": 832,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "kubikel_kosong_k3"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": -32
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": 21
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "tu-3",
+          "type": "meja",
+          "x": 384,
+          "y": 704,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "kubikel_kosong_k2"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": -32
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": -21
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "tu-4",
+          "type": "meja",
+          "x": 512,
+          "y": 704,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "kubikel_kosong_k1"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": -21
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "tu-5",
+          "type": "meja",
+          "x": 512,
+          "y": 832,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "kubikel_kosong_k0"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": 21
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "tu-7",
+          "type": "meja",
+          "x": 747,
+          "y": 1216,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "kubikel_k0"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": 21
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "tu-6",
+          "type": "meja",
+          "x": 747,
+          "y": 1088,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "kubikel_kosong_k1"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": -21
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "teknis-1",
+          "type": "meja",
+          "x": 1717,
+          "y": 1355,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "meja_kosong_S"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": 64
+            }
+          ]
+        },
+        {
+          "id": 87,
+          "name": "teknis-2",
+          "type": "meja",
+          "x": 1749,
+          "y": 1248,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "meja_W"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": -64
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "teknis-3",
+          "type": "meja",
+          "x": 1749,
+          "y": 1088,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "meja_W"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": -64
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "teknis-4",
+          "type": "meja",
+          "x": 1749,
+          "y": 928,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "meja_W"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": -64
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "teknis-5",
+          "type": "meja",
+          "x": 1749,
+          "y": 736,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "meja_W"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": -64
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "name": "teknis-6",
+          "type": "meja",
+          "x": 1749,
+          "y": 576,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "meja_W"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": -64
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 88,
+          "name": "teknis-7",
+          "type": "meja",
+          "x": 1749,
+          "y": 416,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "meja_W"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": -64
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "name": "teknis-8",
+          "type": "meja",
+          "x": 1717,
+          "y": 309,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "meja_kosong_N"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": -64
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "name": "teknis-9",
+          "type": "meja",
+          "x": 1504,
+          "y": 1387,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "kubikel_k0"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": 21
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "name": "teknis-10",
+          "type": "meja",
+          "x": 1504,
+          "y": 1259,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "kubikel_kosong_k1"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": -21
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "name": "teknis-11",
+          "type": "meja",
+          "x": 1376,
+          "y": 1259,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "kubikel_kosong_k2"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": -32
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": -21
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "name": "teknis-12",
+          "type": "meja",
+          "x": 1376,
+          "y": 1387,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "kubikel_k3"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": -32
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": 21
+            }
+          ]
+        },
+        {
+          "id": 23,
+          "name": "teknis-13",
+          "type": "meja",
+          "x": 1504,
+          "y": 1088,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "kubikel_kosong_k0"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": 21
+            }
+          ]
+        },
+        {
+          "id": 24,
+          "name": "teknis-14",
+          "type": "meja",
+          "x": 1504,
+          "y": 960,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "kubikel_kosong_k1"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": -21
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "name": "teknis-15",
+          "type": "meja",
+          "x": 1376,
+          "y": 960,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "kubikel_kosong_k2"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": -32
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": -21
+            }
+          ]
+        },
+        {
+          "id": 26,
+          "name": "teknis-16",
+          "type": "meja",
+          "x": 1376,
+          "y": 1088,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "kubikel_k3"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": -32
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": 21
+            }
+          ]
+        },
+        {
+          "id": 27,
+          "name": "teknis-17",
+          "type": "meja",
+          "x": 1504,
+          "y": 704,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "kubikel_kosong_k0"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": 21
+            }
+          ]
+        },
+        {
+          "id": 28,
+          "name": "teknis-18",
+          "type": "meja",
+          "x": 1504,
+          "y": 576,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "kubikel_k1"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": -21
+            }
+          ]
+        },
+        {
+          "id": 29,
+          "name": "teknis-19",
+          "type": "meja",
+          "x": 1376,
+          "y": 576,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "kubikel_kosong_k2"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": -32
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": -21
+            }
+          ]
+        },
+        {
+          "id": 30,
+          "name": "teknis-20",
+          "type": "meja",
+          "x": 1376,
+          "y": 704,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "kubikel_kosong_k3"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": -32
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": 21
+            }
+          ]
+        },
+        {
+          "id": 31,
+          "name": "teknis-21",
+          "type": "meja",
+          "x": 1504,
+          "y": 405,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "kubikel_k0"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": 21
+            }
+          ]
+        },
+        {
+          "id": 32,
+          "name": "teknis-22",
+          "type": "meja",
+          "x": 1504,
+          "y": 277,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "kubikel_k1"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": 32
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": -21
+            }
+          ]
+        },
+        {
+          "id": 33,
+          "name": "teknis-23",
+          "type": "meja",
+          "x": 1376,
+          "y": 277,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "kubikel_kosong_k2"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": -32
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": -21
+            }
+          ]
+        },
+        {
+          "id": 34,
+          "name": "teknis-24",
+          "type": "meja",
+          "x": 1376,
+          "y": 405,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "gambar",
+              "type": "string",
+              "value": "kubikel_k3"
+            },
+            {
+              "name": "kursi_dx",
+              "type": "int",
+              "value": -32
+            },
+            {
+              "name": "kursi_dy",
+              "type": "int",
+              "value": 21
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": 6,
+      "name": "furnitur",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 2,
+          "name": "meja_kosong_y",
+          "type": "furnitur",
+          "x": 416,
+          "y": 1056,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 3,
+          "name": "meja_kosong_y",
+          "type": "furnitur",
+          "x": 416,
+          "y": 960,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 8,
+          "name": "meja_kecil_E",
+          "type": "furnitur",
+          "x": 480,
+          "y": 960,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 9,
+          "name": "kursi_E",
+          "type": "furnitur",
+          "x": 544,
+          "y": 960,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "jenis",
+              "type": "string",
+              "value": "kursi"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "meja_kosong_y",
+          "type": "furnitur",
+          "x": 480,
+          "y": 1056,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 35,
+          "name": "kursi_W",
+          "type": "furnitur",
+          "x": 352,
+          "y": 1056,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 36,
+          "name": "kursi_W",
+          "type": "furnitur",
+          "x": 352,
+          "y": 960,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 37,
+          "name": "kursi_E",
+          "type": "furnitur",
+          "x": 544,
+          "y": 1056,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 38,
+          "name": "lemari",
+          "type": "furnitur",
+          "x": 1173,
+          "y": 533,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 40,
+          "name": "kamar_mandi",
+          "type": "furnitur",
+          "x": 800,
+          "y": 352,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 41,
+          "name": "kamar_mandi",
+          "type": "furnitur",
+          "x": 800,
+          "y": 245,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        }
+      ],
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": 7,
+      "name": "jendela",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 63,
+          "name": "jendela",
+          "type": "jendela",
+          "x": 1792,
+          "y": 1408,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": -128
+            }
+          ]
+        },
+        {
+          "id": 64,
+          "name": "jendela",
+          "type": "jendela",
+          "x": 1792,
+          "y": 1195,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": -128
+            }
+          ]
+        },
+        {
+          "id": 65,
+          "name": "jendela",
+          "type": "jendela",
+          "x": 1792,
+          "y": 917,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": -128
+            }
+          ]
+        },
+        {
+          "id": 66,
+          "name": "jendela",
+          "type": "jendela",
+          "x": 1792,
+          "y": 640,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": -128
+            }
+          ]
+        },
+        {
+          "id": 67,
+          "name": "jendela",
+          "type": "jendela",
+          "x": 1792,
+          "y": 363,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": -128
+            }
+          ]
+        },
+        {
+          "id": 68,
+          "name": "jendela",
+          "type": "jendela",
+          "x": 192,
+          "y": 1408,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": -128
+            }
+          ]
+        },
+        {
+          "id": 69,
+          "name": "jendela",
+          "type": "jendela",
+          "x": 192,
+          "y": 1195,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": -128
+            }
+          ]
+        },
+        {
+          "id": 70,
+          "name": "jendela",
+          "type": "jendela",
+          "x": 192,
+          "y": 917,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": -128
+            }
+          ]
+        },
+        {
+          "id": 71,
+          "name": "jendela",
+          "type": "jendela",
+          "x": 192,
+          "y": 363,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": -128
+            }
+          ]
+        },
+        {
+          "id": 72,
+          "name": "jendela",
+          "type": "jendela",
+          "x": 1685,
+          "y": 1472,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": -128,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "id": 73,
+          "name": "jendela",
+          "type": "jendela",
+          "x": 1451,
+          "y": 1472,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": -128,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "id": 74,
+          "name": "jendela",
+          "type": "jendela",
+          "x": 725,
+          "y": 1472,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": -128,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "id": 75,
+          "name": "jendela",
+          "type": "jendela",
+          "x": 512,
+          "y": 1472,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": -128,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "id": 76,
+          "name": "jendela",
+          "type": "jendela",
+          "x": 1685,
+          "y": 192,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": -128,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "id": 77,
+          "name": "jendela",
+          "type": "jendela",
+          "x": 1451,
+          "y": 192,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": -128,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "id": 78,
+          "name": "jendela",
+          "type": "jendela",
+          "x": 619,
+          "y": 192,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": -128,
+              "y": 0
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": 8,
+      "name": "papan",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 79,
+          "name": "TATA USAHA",
+          "type": "papan",
+          "x": 896,
+          "y": 624,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 80,
+          "name": "TEKNIS",
+          "type": "papan",
+          "x": 1216,
+          "y": 725,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 81,
+          "name": "LAKTASI",
+          "type": "papan",
+          "x": 1168,
+          "y": 896,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 82,
+          "name": "GUDANG",
+          "type": "papan",
+          "x": 896,
+          "y": 928,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 83,
+          "name": "KAMAR MANDI",
+          "type": "papan",
+          "x": 848,
+          "y": 448,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 84,
+          "name": "MUSHOLA",
+          "type": "papan",
+          "x": 240,
+          "y": 448,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        }
+      ],
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": 9,
+      "name": "titik",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 85,
+          "name": "tangga",
+          "type": "titik",
+          "x": 941,
+          "y": 448,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 86,
+          "name": "datang",
+          "type": "titik",
+          "x": 941,
+          "y": 505,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true
+        }
+      ],
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "nextlayerid": 11,
+  "nextobjectid": 89,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "tiledversion": "1.10.2",
+  "tilewidth": 32,
+  "tileheight": 32,
+  "tilesets": [],
+  "type": "map",
+  "version": "1.10"
+}
