@@ -63,4 +63,4 @@ node tools/performance.mjs
 node tools/touch.mjs
 ```
 
-Hasil 5D tersimpan di cabang lokal `develop`. Fase 5E menunggu konfirmasi pemilik. Unggah ke GitHub, publikasi dan transaksi asli memerlukan izin tersendiri.
+Hasil 5D tersimpan di cabang lokal `develop`. Publikasi simulasi berizin dicatat di [fase 5E](fase-5E.md). Unggahan lanjutan dan transaksi asli memerlukan izin tersendiri.

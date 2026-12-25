@@ -6,7 +6,7 @@ Kantor virtual 2D dengan Phaser 3.90.0, JavaScript biasa dan aset lokal. Folder 
 
 ## Tahapan pengembangan
 
-**Fase 3, 4 dan 4.5 disetujui. [Fase 5D.1–5D.4](docs/fase-5D.md) selesai secara lokal di `develop`.** Fase 5E menunggu konfirmasi pemilik. Transaksi asli dan publikasi memerlukan izin tersendiri.
+**Fase 3, 4 dan 4.5 disetujui. [Fase 5E](docs/fase-5E.md) selesai.** [Buka simulasi publik](https://bpsblora.github.io/virtual-office/) dengan akun contoh, tanpa token atau koneksi Google Sheets. Fase 5F menunggu konfirmasi pemilik. Transaksi asli dan publikasi berikutnya memerlukan izin tersendiri.
 
 | Fase | Cakupan | Status |
 | --- | --- | --- |
@@ -15,7 +15,7 @@ Kantor virtual 2D dengan Phaser 3.90.0, JavaScript biasa dan aset lokal. Folder 
 | 3 | Pixel art kantor dan furnitur | Disetujui |
 | 4 | Profil, seragam, kustomisasi dan editor admin | Disetujui |
 | 4.5 | Modernisasi arsitektur dan visual serta persiapan real-time | Disetujui |
-| 5 | Integrasi, pengujian dan publikasi GitHub Pages pengembangan | 5A sampai 5D selesai secara lokal. 5E–5F belum dimulai. |
+| 5 | Integrasi, pengujian dan publikasi GitHub Pages pengembangan | 5A sampai 5E selesai. Simulasi terbit. 5F belum dimulai. |
 | 6 | Kantor virtual multi-pengguna dan komunikasi langsung | Setelah fase 5 dan persetujuan pemilik |
 | Tahap akhir | Migrasi navigasi ke Grid Engine | Setelah 6J dan persetujuan pemilik |
 
@@ -54,7 +54,7 @@ Referensi untuk audit 4.5A mencakup [TinyFloor](https://github.com/JittoJoseph/T
 | 5B.1 | [Privasi catatan meja](docs/fase-5B.1.md) selesai dan diuji di lingkungan lokal. |
 | 5C | [Verifikasi lokasi, sesi pegawai dan akses admin](docs/fase-5C.md) selesai dengan data dan lokasi simulasi. |
 | 5D | [Audit responsif, optimasi, uji HP dan perbaikan](docs/fase-5D.md) selesai. Pemilik melaporkan kontrol lancar di HP. Sebanyak 91 kombinasi tampilan dan ukuran layar lulus di Chrome. |
-| 5E | Siapkan salinan versi sebelumnya dan langkah pemulihan. Publikasikan ke GitHub Pages pengembangan setelah ada izin khusus. |
+| 5E | [Cadangan, pemulihan dan publikasi simulasi](docs/fase-5E.md) selesai di `gh-pages`. Cabang cadangan `sireja-v2` tetap di 5C. |
 | 5F | Periksa hasil publikasi, evaluasi kendala dan tinjau kebutuhan perbaikan atau pemulihan versi sebelumnya. |
 
 ### Fase 6 — Kehadiran dan komunikasi langsung
@@ -200,7 +200,7 @@ Untuk menguji satu bagian, misalnya profil, gunakan `node tests/profile.mjs`. Ac
 Untuk pindah PC, salin **seluruh folder ini termasuk direktori tersembunyi `.git/`** agar riwayat tetap tersedia. Skrip di bawah hanya menyiapkan berkas situs publik. Riwayat Git, dokumentasi, pengujian dan halaman pindah PC tidak termasuk dalam ZIP publik.
 
 ```powershell
-python package_pages.py SIREJA-V2-Pages-baru.zip
+python -B package_pages.py --demo-only "$env:TEMP\SIREJA-V2-Pages-baru.zip"
 ```
 
-Gunakan nama ZIP baru setiap kali membuat paket. Skrip memakai Python standar, mengemas file aplikasi, lisensi Phaser, peta, pola dan PNG yang terdaftar. Setelah mengubah aset, buat kembali paket. Saat siap mengganti situs pengembangan, letakkan isi ZIP langsung di akar sumber publikasi lama. Pastikan file V1 yang sudah tidak terpakai tidak ikut terbit dan pertahankan konfigurasi khusus situs bila ada. Salinan database, token, kode Apps Script dan cadangan lokal harus tetap di luar sumber publikasi. Skrip ini hanya membuat ZIP dan tidak mengubah GitHub.
+Gunakan nama ZIP baru setiap kali membuat paket. Skrip memakai Python standar, mengemas file aplikasi, lisensi Phaser, peta, pola dan PNG yang terdaftar. Untuk situs pengembangan, selalu sertakan `--demo-only`. Opsi ini mengganti alamat Apps Script dengan `null` di dalam paket dan mengunci mode simulasi, termasuk pada URL tanpa `?demo`. Tanpa opsi ini, paket memakai konfigurasi server dari kode sumber. Setelah mengubah aset, buat kembali paket dan ikuti [uji paket dan pemulihan 5E](docs/fase-5E.md). Salinan database, token, kode Apps Script dan cadangan lokal harus tetap di luar sumber publikasi. Skrip ini hanya membuat ZIP dan tidak mengubah GitHub.

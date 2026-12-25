@@ -6,6 +6,7 @@ import { getJSON, loadPack, loadPortrait, decodePNG } from "./systems/pack.js";
 import { modelKeys } from "./systems/gait.js";
 import { OfficeScene } from "./scenes/OfficeScene.js";
 import { Office } from "./network/office.js";
+import { ENDPOINT } from "./network/config.js";
 import { OfficeUI, $ } from "./ui.js";
 import { initStudio } from "./studio.js";
 
@@ -19,7 +20,7 @@ async function boot() {
   ]);
 
   const params = new URLSearchParams(location.search);
-  const demo = params.has("demo");
+  const demo = !ENDPOINT || params.has("demo");
   const layout = await createLayoutStore([first, second], colliders, demo, published);
   const plans = layout.plans();
   const requested = params.get("karakter");

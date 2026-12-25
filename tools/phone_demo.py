@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from package_pages import ROOT, public_files
+from package_pages import DEMO_CONFIG, ROOT, public_files
 
 
 def build():
@@ -31,7 +31,7 @@ def build():
 
     page = text("index.html").replace("./assets/logo.svg", uri("assets/logo.svg"))
     page = re.sub(r'<link rel="stylesheet" href="\./([^"]+)" />', css, page)
-    page = re.sub(r'<a (?:id="demo-link"|href="\./(?:karakter|aset)\.html")[^>]*>[^<]*</a>', "", page)
+    page = re.sub(r'<a href="\./(?:karakter|aset)\.html"[^>]*>[^<]*</a>', "", page)
     phaser = base64.b64encode(files["vendor/phaser.min.js"].read_bytes()).decode()
     page = page.replace('<script src="./vendor/phaser.min.js"></script>',
                         '<script src="data:text/javascript;base64,' + phaser + '"></script>')
@@ -39,16 +39,7 @@ def build():
     def include(name):
         if name in modules:
             return
-        module = text(name)
-        if name == "js/main.js":
-            original = 'const demo = params.has("demo");'
-            if module.count(original) != 1:
-                raise ValueError("Mode simulasi tidak ditemukan.")
-            module = module.replace(original, 'const demo = true;')
-        if name == "js/ui.js":
-            module = re.sub(r' *\$\("demo-link"\)\.[^\n]*', '', module)
-        if name == "js/network/config.js":
-            module = 'export const ENDPOINT = "disabled";'
+        module = DEMO_CONFIG if name == "js/network/config.js" else text(name)
         if name == "js/admin/store.js":
             # File URLs have opaque origins. Use the same validator in the page.
             a = module.index("  function verify(layout)")

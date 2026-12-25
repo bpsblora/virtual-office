@@ -4,6 +4,7 @@ const fmt = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta" });
 export const today = () => fmt.format(new Date());
 
 async function request(data, signal) {
+  if (!ENDPOINT) throw Error("Layanan data asli dinonaktifkan dalam paket simulasi.");
   const timeout = AbortSignal.timeout(20000);
   const response = await fetch(ENDPOINT, {
     cache: "no-store",

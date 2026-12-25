@@ -2,6 +2,7 @@ import { deskState, longDate, paintDesk, welcome } from "./reservation.js";
 import { initProfile } from "./profile/editor.js";
 import { noteFor } from "./profile/model.js";
 import { tools } from "./systems/plan.js";
+import { ENDPOINT } from "./network/config.js";
 const facilities = (d) => (d.tools || []).map((k) => tools[k]).join(", ");
 const paths = {
   more: "M4 11h2v2H4zm7 0h2v2h-2zm7 0h2v2h-2z",
@@ -70,8 +71,10 @@ export class OfficeUI {
       $("token").required = false;
       $("login-foot").textContent = "Data pegawai dan reservasi asli tidak berubah.";
       $("sign-in").textContent = "Masuk sebagai demo";
-      $("demo-link").href = "./";
-      $("demo-link").textContent = "Kembali ke kantor dengan data server";
+      if (ENDPOINT) {
+        $("demo-link").href = "./";
+        $("demo-link").textContent = "Kembali ke kantor dengan data server";
+      } else $("demo-link").remove();
     } else $("login-info").textContent = "Gunakan token pegawai Anda untuk memesan meja dan mengatur profil.";
   }
   ready() {
