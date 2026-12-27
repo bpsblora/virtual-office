@@ -37,4 +37,4 @@ node --test "tests/*.mjs"
 
 ## Batas kesimpulan
 
-Ini latihan impor terstruktur dengan tanggal ISO dan jam WIB sintetis, bukan pembacaan tanggal serial Excel. Lima baris yang dikecualikan adalah padanan buatan yang dikenali dari versi dan isi baris. Identifikasi ekspor sebenarnya masih membutuhkan pemeriksaan tersendiri. Latihan juga tidak menguji kehilangan satu server penuh, pencatatan otomatis seluruh perubahan produksi, kinerja jaringan kantor, GPS perangkat, autentikasi SSO atau semua kebijakan akses layanan. Keputusan penerapan dibahas pada 5G.5.
+Ini latihan impor terstruktur dengan tanggal ISO dan jam WIB sintetis, bukan pembacaan tanggal serial Excel. Lima baris yang dikecualikan adalah padanan buatan yang dikenali dari versi dan isi baris. Identifikasi ekspor sebenarnya masih membutuhkan pemeriksaan tersendiri. Latihan juga tidak menguji kehilangan satu server penuh, pencatatan otomatis seluruh perubahan produksi, kinerja jaringan kantor, GPS perangkat, autentikasi SSO atau semua kebijakan akses layanan. Lihat [evaluasi kesiapan 5G.5](fase-5G.5.md) sebelum mempertimbangkan penerapan.
