@@ -1,6 +1,6 @@
 # 5G.3 · Rancangan basis data dan strategi migrasi
 
-**25 Desember 2026 · Keputusan desain.** Pertahankan situs simulasi 5E. Gunakan [rancangan PostgreSQL](fase-5G.3.sql) sebagai acuan peninjauan untuk aplikasi internal jika instansi menyediakan lingkungan yang memenuhi [syarat biaya Rp0 dan tata kelola](fase-5G.1.md). Belum ada penyedia yang dipilih, basis data yang dibuat atau data yang dipindahkan. Pengujian migrasi dan pemulihan masuk 5G.4 setelah konfirmasi.
+**25 Desember 2026 · Keputusan desain.** Pertahankan situs simulasi 5E. Gunakan [rancangan PostgreSQL](fase-5G.3.sql) sebagai acuan peninjauan untuk aplikasi internal jika instansi menyediakan lingkungan yang memenuhi [syarat biaya Rp0 dan tata kelola](fase-5G.1.md). Belum ada penyedia yang dipilih, basis data yang dibuat atau data yang dipindahkan. Hasil pengujian lanjutan tersedia di [fase 5G.4](fase-5G.4.md).
 
 ## Pola pemakaian dan dampak biaya
 

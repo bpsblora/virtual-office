@@ -6,7 +6,7 @@ Kantor virtual 2D dengan Phaser 3.90.0, JavaScript biasa dan aset lokal. Folder 
 
 ## Tahapan pengembangan
 
-**Fase 3, 4 dan 4.5 disetujui. [Evaluasi fase 5F](docs/fase-5F.md) selesai.** [Buka simulasi publik](https://bpsblora.github.io/virtual-office/) dengan akun contoh, tanpa token atau koneksi Google Sheets. [Rancangan basis data dan migrasi 5G.3](docs/fase-5G.3.md) selesai dengan target biaya operasional tambahan Rp0 per bulan. 5G.4 dan fase 6 menunggu konfirmasi. Transaksi asli dan publikasi berikutnya memerlukan izin tersendiri.
+**Fase 3, 4 dan 4.5 disetujui. [Evaluasi fase 5F](docs/fase-5F.md) selesai.** [Buka simulasi publik](https://bpsblora.github.io/virtual-office/) dengan akun contoh, tanpa token atau koneksi Google Sheets. [Uji migrasi sintetis 5G.4](docs/fase-5G.4.md) selesai. Evaluasi 5G.5 disetujui untuk dikerjakan. Fase 6 menunggu konfirmasi. Transaksi asli dan publikasi berikutnya memerlukan izin tersendiri.
 
 | Fase | Cakupan | Status |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ Kantor virtual 2D dengan Phaser 3.90.0, JavaScript biasa dan aset lokal. Folder 
 | 4 | Profil, seragam, kustomisasi dan editor admin | Disetujui |
 | 4.5 | Modernisasi arsitektur dan visual serta persiapan real-time | Disetujui |
 | 5 | Integrasi, pengujian dan publikasi GitHub Pages pengembangan | 5A sampai 5F selesai. Simulasi terbit dan lulus evaluasi. |
-| 5G | Arsitektur, biaya, autentikasi dan persiapan migrasi | 5G.1–5G.3 selesai. 5G.4 dan 5G.5 belum dimulai. |
+| 5G | Arsitektur, biaya, autentikasi dan persiapan migrasi | 5G.1–5G.4 selesai. 5G.5 disetujui. |
 | 6 | Kantor virtual multi-pengguna dan komunikasi langsung | Setelah evaluasi 5G dan persetujuan pemilik |
 | Tahap akhir | Migrasi navigasi ke Grid Engine | Setelah 6J dan persetujuan pemilik |
 
@@ -66,8 +66,8 @@ Targetnya **Rp0 biaya operasional tambahan per bulan**. Utamakan perangkat lunak
 | --- | --- |
 | 5G.1 | [Evaluasi arsitektur, biaya dan kebijakan instansi](docs/fase-5G.1.md) selesai. Jalankan `node tools/cost-5G.mjs` untuk mengulang perkiraan lokal. |
 | 5G.2 | [Rancangan autentikasi, sesi, hak akses dan perlindungan data](docs/fase-5G.2.md) selesai. SSO dan sesi server belum diterapkan. |
-| 5G.3 | [Rancangan basis data, migrasi dan pemulihan](docs/fase-5G.3.md) selesai. [Spesifikasi SQL](docs/fase-5G.3.sql) belum dijalankan. |
-| 5G.4 | Uji migrasi dan pemulihan dengan data sintetis. Menunggu konfirmasi. |
+| 5G.3 | [Rancangan basis data, migrasi dan pemulihan](docs/fase-5G.3.md) selesai. [Spesifikasi SQL](docs/fase-5G.3.sql) diuji secara lokal pada 5G.4. |
+| 5G.4 | [Uji migrasi dan pemulihan PostgreSQL](docs/fase-5G.4.md) lulus dengan data sintetis. |
 | 5G.5 | Evaluasi hasil, biaya dan kesiapan operasi. Pemilik memutuskan penerapan, penundaan atau penyesuaian. |
 
 **Pola pemakaian** — Gunakan `node tools/cost-5G.mjs --pola 37 3 10 4 0` untuk contoh 37 pegawai dengan reservasi awal tiga menit, empat briefing tim beranggotakan sepuluh orang dan kunjungan santai. Ganti angka terakhir dengan `1` untuk satu hari WFA dengan apel pagi dan sore. [Perhitungan 5G.3](docs/fase-5G.3.md#pola-pemakaian-dan-dampak-biaya) hanya mencakup daftar meja. Skenario delapan jam tetap tersedia sebagai pembanding. Biaya audio dan video perlu dinilai terpisah.
