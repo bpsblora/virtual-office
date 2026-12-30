@@ -33,7 +33,7 @@ await withLocalBrowser(null, async ({ page, click, origin, prefix }) => {
   await click("admin-open");
   await click("ed-test");
   await page.getByText(/Jalur ke semua meja/).waitFor({ timeout: 30000 });
-  for (const suffix of ["aset.html", "karakter.html", "?demo&karakter=wanita", "?server"]) {
+  for (const suffix of ["aset.html", "karakter.html", "?demo&karakter=wanita", "?server", "?demo&sync=a"]) {
     await page.goto(base + suffix);
     if (suffix.startsWith("?")) {
       await ready();

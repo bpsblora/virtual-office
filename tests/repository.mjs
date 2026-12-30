@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createEvents } from "../js/events.js";
 import { GasSheetsAdapter, MockAdapter, today } from "../js/network/repository.js";
 import { Office } from "../js/network/office.js";
+import { syncDemo } from "../js/network/sync.js";
 
 const events = createEvents();
 let calls = 0;
@@ -71,4 +72,63 @@ await second;
 queue[0]({ tgl: today(), desks: {} });
 await first;
 assert.equal(office.desks["tu-1"].id, "new");
-console.log("Event, polling, kontrak GAS dan respons terlambat lolos.");
+
+// No live network. A frame can only invalidate a known desk for the current WIB day.
+const site = "http://127.0.0.1:3000";
+const params = new URLSearchParams("demo&sync=b");
+assert.equal(syncDemo(params, "https://example.invalid"), undefined);
+assert.equal(syncDemo(new URLSearchParams("demo"), site), undefined);
+assert.equal(syncDemo(new URLSearchParams("sync=b"), site), undefined);
+const sockets = [];
+globalThis.WebSocket = class {
+  constructor(url) {
+    assert.equal(url, "ws://127.0.0.1:8787/ws");
+    sockets.push(this);
+  }
+  close() { this.closed = true; this.onclose(); }
+};
+const shared = syncDemo(params, site, "pria", [{ desks: [{ id: "tu-1" }] }], () => {});
+Object.defineProperty(globalThis, "localStorage", { value: { getItem: () => null } });
+let snapshots = 0, finish;
+shared.getDesks = async () => {
+  snapshots++;
+  return { tgl: today(), desks: {} };
+};
+const secondOffice = new Office(true, () => {}, "pria", shared);
+await secondOffice.start();
+const [socket] = sockets;
+socket.onopen();
+const frame = { type: "desk:changed", day: today(), deskId: "tu-1" };
+const emit = payload => socket.onmessage({ data: JSON.stringify(payload) });
+for (const bad of [{ day: "2000-01-01" }, { deskId: "tu-99" }, { id: "me" }, { type: "unknown" }])
+  emit({ ...frame, ...bad });
+socket.onmessage({ data: "{" });
+const waitBatch = () => new Promise(resolve => setTimeout(resolve, 100));
+await waitBatch();
+assert.equal(snapshots, 2);
+await secondOffice.login("");
+assert.equal(secondOffice.canReadNotes, false);
+shared.createReservation = () => new Promise(resolve => { finish = resolve; });
+const booking = secondOffice.book("reserve", "tu-1");
+emit(frame);
+emit(frame);
+await waitBatch();
+assert.equal(snapshots, 2);
+assert.equal(secondOffice.mine, undefined);
+finish({ tgl: today(), desks: { "tu-1": { id: "sync-b" } } });
+await booking;
+assert.equal(snapshots, 3);
+assert.equal(secondOffice.mine, undefined);
+visibility(true);
+assert(socket.closed);
+visibility(false);
+assert.equal(sockets.length, 2);
+const resumed = snapshots;
+emit(frame);
+await waitBatch();
+assert.equal(snapshots, resumed);
+secondOffice.unsubscribe();
+secondOffice.logout();
+assert(sockets[1].closed);
+assert.equal(timers.size, 0);
+console.log("Event, polling, kontrak GAS, respons terlambat dan penyegaran WebSocket lolos.");

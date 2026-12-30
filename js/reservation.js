@@ -44,7 +44,9 @@ export function deskState(api, desk) {
     ...state,
     action: "reserve",
     button: "Pesan meja",
-    notice: api.demo
+    notice: api.repository?.syncActor
+      ? "Reservasi simulasi ini terlihat di kedua jendela demo hingga dibatalkan atau hari berganti (WIB)."
+      : api.demo
       ? "Reservasi simulasi hanya berlaku di halaman ini."
       : "Reservasi berlaku hari ini. Izinkan akses lokasi saat diminta untuk verifikasi kehadiran.",
   };

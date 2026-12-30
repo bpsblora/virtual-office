@@ -6,6 +6,7 @@ import { getJSON, loadPack, loadPortrait, decodePNG } from "./systems/pack.js";
 import { modelKeys } from "./systems/gait.js";
 import { OfficeScene } from "./scenes/OfficeScene.js";
 import { Office } from "./network/office.js";
+import { syncDemo } from "./network/sync.js";
 import { ENDPOINT } from "./network/config.js";
 import { OfficeUI, $ } from "./ui.js";
 import { initStudio } from "./studio.js";
@@ -20,7 +21,7 @@ async function boot() {
   ]);
 
   const params = new URLSearchParams(location.search);
-  const demo = !ENDPOINT || params.has("demo");
+  const demo = !ENDPOINT || params.has("demo") || params.has("sync");
   const layout = await createLayoutStore([first, second], colliders, demo, published);
   const plans = layout.plans();
   const requested = params.get("karakter");
@@ -62,7 +63,9 @@ async function boot() {
     );
   await portrait;
   const bus = createEvents();
-  const office = new Office(demo, () => bus.emit("office:changed"), model);
+  const change = () => bus.emit("office:changed");
+  const repository = ENDPOINT && demo ? syncDemo(params, location.origin, model, plans, change) : undefined;
+  const office = new Office(demo, change, model, repository);
   const ui = new OfficeUI(plans, pack, office, bus);
   const scene = new OfficeScene(plans, pack, office, bus);
   initStudio(ui, pack, colliders);

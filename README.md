@@ -1,12 +1,12 @@
 # SIREJA V2 · Kantor virtual dan reservasi meja
 
-Kantor virtual 2D dengan Phaser 3.90.0, JavaScript biasa dan aset lokal. Simulasi, sembilan kelompok tes utama dan pembuat paket situs bisa berjalan tanpa V1, koneksi Google atau instalasi paket npm. Hanya [Worker lokal 6A](docs/fase-6A.md) yang memakai paket npm di `realtime/`.
+Kantor virtual 2D dengan Phaser 3.90.0, JavaScript biasa dan aset lokal. Simulasi, sembilan kelompok tes utama dan pembuat paket situs bisa berjalan tanpa V1, koneksi Google atau instalasi paket npm. Hanya [Worker lokal 6A–6B](docs/fase-6B.md) yang memakai paket npm di `realtime/`.
 
 **Pindah perangkat?** Baca [HANDOFF.md](HANDOFF.md) untuk status terakhir, pemindahan pengaturan browser, dan cara membuka proyek di PC baru.
 
 ## Tahapan pengembangan
 
-**[Fase 6A](docs/fase-6A.md) selesai di komputer lokal.** [Cadangan GitHub](https://github.com/bpsblora/virtual-office/commit/16bd5623fc9a8ea2388ff0255f143fc614fb2b42) mencakup pengembangan sampai 5G.5 di cabang `sireja-v2`. [Simulasi publik 5E](https://bpsblora.github.io/virtual-office/) tetap memakai akun contoh tanpa token atau koneksi Google Sheets. Sesuai [evaluasi 5G.5](docs/fase-5G.5.md), migrasi produksi ditunda. Fase 6B menunggu konfirmasi pemilik. Transaksi asli, unggahan dan publikasi memerlukan izin tersendiri.
+**[Fase 6B](docs/fase-6B.md) selesai di komputer lokal.** [Cadangan GitHub](https://github.com/bpsblora/virtual-office/commit/760e537e38bc63360a79a3e130f7758c70712b8d) mencakup pengembangan sampai 6A di cabang `sireja-v2`. [Simulasi publik 5E](https://bpsblora.github.io/virtual-office/) tetap memakai akun contoh tanpa token atau koneksi Google Sheets. Sesuai [evaluasi 5G.5](docs/fase-5G.5.md), migrasi produksi ditunda. Fase 6C menunggu konfirmasi pemilik. Transaksi asli, unggahan dan publikasi memerlukan izin tersendiri.
 
 | Fase | Cakupan | Status |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ Kantor virtual 2D dengan Phaser 3.90.0, JavaScript biasa dan aset lokal. Simulas
 | 4.5 | Modernisasi arsitektur dan visual serta persiapan real-time | Disetujui |
 | 5 | Integrasi, pengujian dan publikasi GitHub Pages pengembangan | 5A sampai 5F selesai. Simulasi terbit dan lulus evaluasi. |
 | 5G | Arsitektur, biaya, autentikasi dan persiapan migrasi | 5G.1–5G.5 selesai. Belum ada migrasi produksi. |
-| 6 | Kantor virtual multi-pengguna dan komunikasi langsung | 6A selesai secara lokal. 6B–6J belum dimulai. |
+| 6 | Kantor virtual multi-pengguna dan komunikasi langsung | 6A dan 6B selesai secara lokal. 6C–6J belum dimulai. |
 | Tahap akhir | Migrasi navigasi ke Grid Engine | Setelah 6J dan persetujuan pemilik |
 
 Baseline lokal `v2.0.0-alpha.4` menandai kondisi proyek sebelum revisi roadmap. Lihat [riwayat Git dan panduan pemindahan](HANDOFF.md#riwayat-git). Tutup setiap subfase dengan tes regresi, commit terpisah dan laporan berisi berkas yang berubah, hasil tes, cara uji lokal, asumsi serta kendala. Tunggu konfirmasi pemilik untuk melanjutkan.
@@ -74,12 +74,12 @@ Targetnya **Rp0 biaya operasional tambahan per bulan**. Utamakan perangkat lunak
 
 ### Fase 6 — Kehadiran dan komunikasi langsung
 
-Worker 6A berjalan terpisah dari simulasi. Tunggu konfirmasi pemilik sebelum 6B dan tiap subfase berikutnya. Target biaya operasional tambahan tetap Rp0 per bulan. Belum ada aktivasi layanan Cloudflare.
+Untuk meninjau sinkronisasi meja, jalankan [simulasi dua jendela](docs/fase-6B.md#uji-dua-jendela) di PC yang sama. Mode `?demo` biasa tetap mandiri. Tunggu konfirmasi pemilik sebelum 6C dan tiap subfase berikutnya. Target biaya operasional tambahan tetap Rp0 per bulan. Belum ada aktivasi layanan Cloudflare.
 
 | Subfase | Rencana pekerjaan |
 | --- | --- |
 | 6A | [Cloudflare Workers dan Durable Objects dengan SQLite](docs/fase-6A.md) selesai dan diuji secara lokal. |
-| 6B | WebSocket dan sinkronisasi status meja. |
+| 6B | [WebSocket dan sinkronisasi status meja](docs/fase-6B.md) selesai untuk dua akun simulasi lokal. |
 | 6C | Kehadiran pegawai secara langsung. |
 | 6D | Sinkronisasi pergerakan karakter antar pengguna. |
 | 6E | Obrolan teks dan balon percakapan. |
@@ -195,14 +195,14 @@ Alamat di atas berlaku jika folder ini menjadi akar server. Jika Anda masih mema
 ## Arsitektur dan batas tahap ini
 
 - **A · Google Apps Script + Google Sheets.** [office.js](js/network/office.js) menangani status meja, login, profil, reservasi dan pembatalan. Endpoint di [config.js](js/network/config.js) mengacu ke deployment Apps Script yang sudah ada. Mode server memerlukan akses ke layanan tersebut. Mode server melakukan penyegaran berkala 30 detik saat tab aktif. Server tetap memutuskan validitas token, ID pegawai, waktu dan lokasi. Dalam mode server saat ini, klien menyimpan token apa adanya di `sessionStorage`. Batas delapan jam di browser tidak mencabut token pegawai pada salinan backend 5C. [Rancangan 5G.2](docs/fase-5G.2.md) mengusulkan verifikasi identitas dan kedaluwarsa sesi di server. Jangan memasukkan token ke kode, denah atau paket publik.
-- **B · Cloudflare Workers + Durable Objects.** [Worker 6A](realtime/src/worker.js) menyediakan `GET /health` dan `GET /ready` di `127.0.0.1:8787` saat dijalankan. Satu objek menyimpan versi skema lokal. Kantor belum terhubung ke Worker. WebSocket, obrolan, WebRTC dan Google Meet masih dalam rencana.
+- **B · Cloudflare Workers + Durable Objects.** [Worker lokal](realtime/src/worker.js) menyediakan `/health`, `/ready`, `/desks` dan `/ws`. Dalam [demo bersama](js/network/sync.js), pemberitahuan `desk:changed` memicu pembacaan ulang status meja. Profil dan catatan tidak dikirim ke Worker. Kehadiran langsung, obrolan, WebRTC dan Google Meet masih dalam rencana.
 - **Denah.** [plan.js](js/systems/plan.js) membaca salinan Tiled ortogonal berskala 32 px. Koordinat titik dan offset kursi di V2 dalam piksel. Pertahankan 17 ID di lantai 1 dan 31 di lantai 2. Perbarui posisi label atau dekorasi lobi di modul itu jika tata ruang berubah. [colliders.json](maps/colliders.json) memakai urutan offset x, offset y, lebar, tinggi.
 - **Tampilan.** [OfficeScene.js](js/scenes/OfficeScene.js) mengatur kamera, perpindahan dan animasi. [art.js](js/systems/art.js) dan [architecture.js](js/systems/architecture.js) menyimpan ukuran dan contoh. [pack.js](js/systems/pack.js) memuat serta menggabungkan PNG, [studio.js](js/studio.js) mengatur pratinjau.
 - **Batas pengujian.** Gunakan `?demo` dan respons server tiruan untuk tinjauan lokal. Deployment Apps Script asli belum diuji. Pengujian dengan data asli memerlukan izin pemilik.
 
 ## Pengujian dan paket GitHub Pages
 
-Dari akar proyek, gunakan Node.js 22.7 atau lebih baru untuk menjalankan sembilan kelompok tes utama. Seluruh tes di `tests/` memakai modul bawaan Node.js dan berkas lokal. Alternatif jika npm tersedia adalah `npm test`. Tidak perlu `npm install`. Untuk menguji Worker secara terpisah, ikuti [panduan 6A](docs/fase-6A.md#menjalankan-di-windows) dengan Node.js 22.19 atau lebih baru.
+Dari akar proyek, gunakan Node.js 22.7 atau lebih baru untuk menjalankan sembilan kelompok tes utama. Seluruh tes di `tests/` memakai modul bawaan Node.js dan berkas lokal. Alternatif jika npm tersedia adalah `npm test`. Tidak perlu `npm install`. Untuk menguji Worker secara terpisah, ikuti [panduan 6B](docs/fase-6B.md#tes-otomatis) dengan Node.js 22.19 atau lebih baru.
 
 ```powershell
 node --test "tests/*.mjs"

@@ -2,6 +2,8 @@
 
 30 Desember 2026 (WIB) · Selesai di cabang lokal `develop`.
 
+Dokumen ini mencatat kondisi saat 6A selesai. Untuk kode terbaru, ikuti [panduan 6B](fase-6B.md). Skema terbaru bernomor 2 dan jalur `/ws` sudah tersedia untuk demo bersama lokal.
+
 Fase ini menguji apakah Worker dapat menjangkau satu Durable Object dan membaca versi skema SQLite. Tampilan kantor tetap sama. Pengembangan ini terpisah dari [simulasi 5E](https://bpsblora.github.io/virtual-office/), Apps Script, Google Sheets dan latihan PostgreSQL 5G.4. Belum ada data pegawai, reservasi atau token di Worker.
 
 ## Cara kerja

@@ -1,7 +1,14 @@
 import { DurableObject } from "cloudflare:workers";
 
 const mode = "local-demo";
-const schema = 1;
+const schema = 2;
+const site = "http://127.0.0.1:3000";
+const cors = { "Access-Control-Allow-Origin": site, Vary: "Origin" };
+const dayWIB = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta" });
+const desks = new Set(["pelayanan", "pengaduan"]);
+for (const [name, count] of Object.entries({ ipds: 6, pengolahan: 9, teknis: 24, tu: 7 })) {
+  for (let i = 1; i <= count; i++) desks.add(name + "-" + i);
+}
 
 // One fixed object for the synthetic office. The client cannot select or create rooms.
 export class OfficeRoom extends DurableObject {
@@ -9,16 +16,89 @@ export class OfficeRoom extends DurableObject {
     super(ctx, env);
     const sql = ctx.storage.sql;
     sql.exec("CREATE TABLE IF NOT EXISTS metadata (id INTEGER PRIMARY KEY CHECK (id = 1), version INTEGER NOT NULL)");
-    sql.exec("INSERT INTO metadata (id, version) VALUES (1, ?) ON CONFLICT (id) DO NOTHING", schema);
+    sql.exec("INSERT INTO metadata (id, version) VALUES (1, 1) ON CONFLICT (id) DO NOTHING");
+    if (this.checkStorage() === 1) {
+      ctx.storage.transactionSync(() => {
+        sql.exec("CREATE TABLE demo_desks (desk TEXT PRIMARY KEY, actor TEXT UNIQUE NOT NULL, day TEXT NOT NULL)");
+        sql.exec("UPDATE metadata SET version = 2 WHERE id = 1");
+      });
+    }
   }
 
   checkStorage() {
     return this.ctx.storage.sql.exec("SELECT version FROM metadata WHERE id = 1").one().version;
   }
+
+  fetch() {
+    if (this.checkStorage() !== schema) return reply(503, unavailable);
+    const pair = new WebSocketPair();
+    this.ctx.acceptWebSocket(pair[1]);
+    return new Response(null, { status: 101, webSocket: pair[0] });
+  }
+
+  // Notifications are server-only. A client cannot publish desk changes.
+  webSocketMessage(socket) {
+    socket.close(1008, "read only");
+  }
+
+  webSocketClose(socket) {
+    socket.close(1000);
+  }
+
+  desksForToday(change) {
+    if (this.checkStorage() !== schema) return reply(503, unavailable, cors);
+    const day = dayWIB.format(new Date());
+    const sql = this.ctx.storage.sql;
+    if (change) {
+      const { action, actor, deskId } = change;
+      if (change.day !== day) return reply(409, { error: "day_changed" }, cors);
+      // No await between checking the day, claiming a seat and reading back the result.
+      sql.exec("DELETE FROM demo_desks WHERE day <> ?", day);
+      const result = action === "reserve"
+        ? sql.exec("INSERT INTO demo_desks VALUES (?, ?, ?) ON CONFLICT DO NOTHING", deskId, actor, day)
+        : sql.exec("DELETE FROM demo_desks WHERE desk = ? AND actor = ?", deskId, actor);
+      if (!result.rowsWritten) return reply(409, { error: "conflict" }, cors);
+      const event = JSON.stringify({ type: "desk:changed", deskId, day });
+      for (const socket of this.ctx.getWebSockets()) {
+        try { socket.send(event); } catch { /* A closed listener cannot undo a reservation. */ }
+      }
+    }
+    const rows = sql.exec("SELECT desk, actor FROM demo_desks WHERE day = ?", day).toArray();
+    return reply(200, { tgl: day, desks: Object.fromEntries(rows.map(r => [r.desk, r.actor])) }, cors);
+  }
 }
+
+const unavailable = { mode, status: "unavailable" };
 
 function reply(status, body, headers = {}) {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store", ...headers } });
+}
+
+async function demo(request, env, path) {
+  const headers = request.headers;
+  if (headers.get("Origin") !== site || headers.has("Authorization"))
+    return reply(403, { error: "local_only" });
+  const upgrade = headers.get("Upgrade")?.toLowerCase();
+  if (new URL(request.url).search || (path === "/ws" ? upgrade !== "websocket" : upgrade !== undefined))
+    return reply(400, { error: "invalid_request" }, cors);
+  let change;
+  if (path === "/desks" && request.method === "POST") {
+    try {
+      const length = Number(headers.get("Content-Length"));
+      if (headers.get("Content-Type")?.split(";")[0] !== "text/plain" || !(length > 0 && length <= 256))
+        throw Error();
+      change = await request.json();
+      if (Object.keys(change).length !== 4 || !["a", "b"].includes(change.actor) ||
+          !["reserve", "cancel"].includes(change.action) || !desks.has(change.deskId) ||
+          typeof change.day !== "string") throw Error();
+    } catch {
+      return reply(400, { error: "invalid_change" }, cors);
+    }
+  } else if (request.method !== "GET") {
+    return reply(405, { error: "method_not_allowed" }, { ...cors, Allow: path === "/ws" ? "GET" : "GET, POST" });
+  }
+  const room = env.OFFICE.getByName("sireja-local-demo");
+  return path === "/ws" ? room.fetch(request) : room.desksForToday(change);
 }
 
 export default {
@@ -26,6 +106,13 @@ export default {
     const url = new URL(request.url);
     if (env.SIREJA_MODE !== mode || !["127.0.0.1", "localhost"].includes(url.hostname))
       return reply(403, { error: "local_only" });
+    if (url.pathname === "/ws" || url.pathname === "/desks") {
+      try {
+        return await demo(request, env, url.pathname);
+      } catch {
+        return reply(503, unavailable, cors);
+      }
+    }
     if (url.pathname !== "/health" && url.pathname !== "/ready")
       return reply(404, { error: "not_found" });
     if (request.method !== "GET")
@@ -42,6 +129,6 @@ export default {
     } catch {
       // Binding and storage errors must not expose runtime details.
     }
-    return reply(503, { mode, status: "unavailable" });
+    return reply(503, unavailable);
   },
 };

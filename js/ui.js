@@ -71,7 +71,14 @@ export class OfficeUI {
       $("token").required = false;
       $("login-foot").textContent = "Data pegawai dan reservasi asli tidak berubah.";
       $("sign-in").textContent = "Masuk sebagai demo";
-      if (ENDPOINT) {
+      if (office.repository.syncActor) {
+        $("sign-in").textContent = "Masuk sebagai " + office.repository.name;
+        $("login-info").textContent = "Dua akun contoh berbagi status meja di komputer ini. Profil tetap lokal.";
+        $("demo-link").href = "?demo&sync=" + (office.repository.syncActor === "a" ? "b" : "a");
+        $("demo-link").target = "_blank";
+        $("demo-link").rel = "noopener";
+        $("demo-link").textContent = "Buka akun demo lain di tab baru";
+      } else if (ENDPOINT) {
         $("demo-link").href = "./";
         $("demo-link").textContent = "Kembali ke kantor dengan data server";
       } else $("demo-link").remove();
@@ -299,6 +306,10 @@ export class OfficeUI {
     const total = this.map.desks.length;
     const mine = api.ready ? this.desks.find((o) => o.id === api.mine) : null;
     const loading = api.state === "loading";
+    if (api.repository.syncActor) {
+      const state = loading ? "…" : !api.ready ? "Luring" : api.repository.connected ? "Live" : "Berkala";
+      $("mode-badge").textContent = api.repository.name + " · " + state;
+    }
     const mineHere = Number(mine?.floor === this.map.floor);
     const date = longDate.format(new Date());
     for (const e of document.querySelectorAll(".date-label")) e.textContent = date;

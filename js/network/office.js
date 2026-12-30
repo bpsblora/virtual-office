@@ -53,12 +53,14 @@ export class Office {
     return this.state === "ready" && this.day === today();
   }
   get canReadNotes() {
-    return !!this.user && this.until > Date.now() && (this.demo || this.deskNotes);
+    return !!this.user && this.until > Date.now() && !this.repository.syncActor && (this.demo || this.deskNotes);
   }
   async start() {
     const refresh = () => {
       if (this.user && Date.now() >= this.until) this.logout();
-      if (!document.hidden) this.read();
+      if (document.hidden) return;
+      if (this.pending) this.refreshAfterWrite = true;
+      else this.read();
     };
     if (!this.demo) {
       let saved;
@@ -130,6 +132,7 @@ export class Office {
   }
   async read() {
     if (this.pending) return;
+    this.refreshAfterWrite = false;
     const version = ++this.version;
     try {
       const data = await this.repository.getDesks(this.canReadNotes ? this.token : undefined);
@@ -166,6 +169,7 @@ export class Office {
     } finally {
       this.pending = false;
       this.change();
+      if (this.refreshAfterWrite) this.read();
     }
   }
   async book(action, id) {
@@ -206,7 +210,7 @@ export class Office {
       this.pending = false;
       this.progress = "";
       this.change();
-      if (!this.ready) this.read();
+      if (!this.ready || this.refreshAfterWrite) this.read();
     }
   }
 }

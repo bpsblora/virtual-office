@@ -529,7 +529,9 @@ export function initProfile(ui) {
   function noteFields() {
     const valid = office.canReadNotes && desk && desk === office.mine && day === today() && office.ready;
     note.disabled = !valid || !!office.pending;
-    $("note-hint").textContent = !office.canReadNotes
+    $("note-hint").textContent = office.repository.syncActor
+      ? "Simulasi bersama hanya membagikan status meja. Catatan dinonaktifkan."
+      : !office.canReadNotes
       ? "Catatan belum tersedia. Server perlu mendukung akses khusus pegawai."
       : valid
       ? "Terlihat oleh pegawai yang masuk di meja " + desk.toUpperCase() + " hari ini. Hindari informasi pribadi."
