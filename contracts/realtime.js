@@ -1,4 +1,5 @@
 import { inside } from "../js/systems/plan.js";
+import { validPosition } from "../js/network/position.js";
 
 // Reference contract for local tests. Intentionally excluded from the public site.
 /**
@@ -6,6 +7,7 @@ import { inside } from "../js/systems/plan.js";
  * @typedef {{id:string, floor:Floor, type:"meeting"|"proximity"|"quiet", polygon:number[][]}} Zone
  * @typedef {{type:"presence", peer:string, online:boolean}
  *   | {type:"position"|"cursor", peer:string, floor:Floor, x:number, y:number}
+ *   | {type:"position", peer:string, floor:Floor, x:number, y:number, row:number, seat:null|"desk"|[number,number]}
  *   | {type:"desk:changed", deskId:string, day:string}
  *   | {type:"talk:request", peer:string, recipient:string}} RealtimeMessage
  * @typedef {{joinRoom:(zone:Zone)=>Promise<boolean>, leaveRoom:()=>Promise<void>,
@@ -28,7 +30,8 @@ export function validMessage(message, plans, day) {
     case "cursor":
     case "position": {
       const plan = plans.find(p => p.floor === m.floor);
-      return shape(m, "peer", "floor", "x", "y") && peer(m.peer) && !!plan &&
+      return (shape(m, "peer", "floor", "x", "y") || (m.type === "position" && validPosition(m, true))) &&
+        peer(m.peer) && !!plan &&
         Number.isFinite(m.x) && Number.isFinite(m.y) &&
         m.x >= 0 && m.x < plan.width && m.y >= 0 && m.y < plan.height &&
         (m.type === "cursor" || plan.clear(m.x, m.y));

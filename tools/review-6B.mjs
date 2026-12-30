@@ -22,6 +22,9 @@ export async function review() {
   const errors = [], writes = [], events = [];
   const changes = () => events.filter(([, data]) => data.type === "desk:changed");
   const count = (page, n) => page.locator("#presence-count").filter({ hasText: n + " hadir" }).waitFor();
+  const peer = page => page.locator("#pins .peer");
+  const pose = (page, mode) => page.locator('#pins .peer[data-pose="' + mode + '"]').waitFor({ timeout: 12000 });
+  const positions = actor => events.filter(([to, msg]) => to === actor && msg.type === "position").map(([, msg]) => msg);
   async function open(actor) {
     const page = await browser.newPage({ serviceWorkers: "block" });
     page.setDefaultTimeout(8000);
@@ -57,6 +60,7 @@ export async function review() {
     });
     await page.goto(site + "/?demo&sync=" + actor);
     assert.equal(await page.locator("#presence").isVisible(), false);
+    assert.equal(await peer(page).isVisible(), false);
     await page.locator("#mode-badge").filter({ hasText: "Demo " + actor.toUpperCase() + " · Live" }).waitFor().catch(async error => {
       console.log(errors, await page.textContent("#mode-badge"), await page.textContent("#load"));
       throw error;
@@ -71,6 +75,9 @@ export async function review() {
     await once(server, "listening");
     const [a, b] = await Promise.all([open("a"), open("b")]);
     await Promise.all([count(a, 2), count(b, 2)]);
+    await Promise.all([pose(a, "idle"), pose(b, "idle")]);
+    assert.equal(await peer(a).textContent(), "Demo B");
+    assert.equal(await peer(b).textContent(), "Demo A");
     await a.click("#presence");
     const list = a.locator("#presence-list");
     await list.waitFor();
@@ -88,6 +95,36 @@ export async function review() {
     }
     await a.keyboard.press("Escape");
     await a.setViewportSize({ width: 1280, height: 800 });
+    const startA = positions("b").at(-1);
+    const startB = positions("a").at(-1);
+    assert.equal(startA.peer, "demo-a");
+    assert.equal(startB.peer, "demo-b");
+    assert.notEqual(startA.x, startB.x);
+    const before = await peer(b).boundingBox();
+    await a.keyboard.down("Shift");
+    await a.keyboard.down("ArrowUp");
+    await pose(b, "walk");
+    await a.keyboard.up("ArrowUp");
+    await a.keyboard.up("Shift");
+    await pose(b, "idle");
+    assert((await peer(b).boundingBox()).y < before.y);
+    assert(positions("b").at(-1).y < startA.y);
+    assert.deepEqual(positions("a"), [startB], "A stationary window should not stream positions");
+    await b.keyboard.down("ArrowDown");
+    await pose(a, "run");
+    await b.keyboard.up("ArrowDown");
+    await pose(a, "idle");
+    assert(positions("a").at(-1).y > startB.y);
+    if (process.env.SIREJA_SCREEN_DIR)
+      await a.screenshot({ path: join(process.env.SIREJA_SCREEN_DIR, "gerak-6d.png") });
+    await b.click('[data-floor="2"]');
+    for (const page of [a, b]) await peer(page).waitFor({ state: "hidden" });
+    assert.match(await a.textContent('[data-peer="demo-b"] small'), /Lt\. 2/);
+    await a.click('[data-floor="2"]');
+    await Promise.all([pose(a, "idle"), pose(b, "idle")]);
+    await a.click('[data-floor="1"]');
+    await b.click('[data-floor="1"]');
+    await Promise.all([pose(a, "idle"), pose(b, "idle")]);
     for (const page of [a, b]) {
       await page.click("#search");
       await page.fill("#query", "ipds-6");
@@ -97,10 +134,14 @@ export async function review() {
     await a.click("#book");
     await b.locator("#availability.busy").waitFor({ timeout: 4000 });
     assert.equal(await b.textContent("#occupant"), "Demo A");
+    await pose(b, "sit");
+    assert.equal(positions("b").at(-1).seat, "desk");
+    assert.equal(await peer(b).count(), 1);
     await a.locator("#my-desk").click();
     await a.locator('#book[data-action="cancel"]').click();
     await a.click("#release");
     await b.locator("#availability.free").waitFor({ timeout: 4000 });
+    await pose(b, "idle");
     assert.deepEqual(changes().map(([actor]) => actor).sort(), ["a", "a", "b", "b"]);
     await a.click("#search");
     await a.fill("#query", "ipds-6");
@@ -112,14 +153,18 @@ export async function review() {
       throw error;
     });
     await count(a, 1);
+    assert.equal(await peer(a).isVisible(), false);
     await a.click("#book");
     await b.locator("#mode-badge").filter({ hasText: "Live" }).waitFor();
     await Promise.all([count(a, 2), count(b, 2)]);
+    await peer(b).waitFor();
+    await peer(a).waitFor();
     await b.locator("#availability.busy").waitFor({ timeout: 4000 });
     assert.equal(changes().filter(([actor]) => actor === "b").length, 2);
     await a.click("#account");
     await a.click("#logout");
     await count(b, 1);
+    await peer(b).waitFor({ state: "hidden" });
     assert.equal(await a.locator("#presence").isVisible(), false);
     assert.equal(await b.textContent("#occupant"), "Demo A");
     await b.keyboard.press("Escape");
@@ -130,6 +175,9 @@ export async function review() {
     await count(b, 2);
     await a.close();
     await count(b, 1);
+    assert.equal(await peer(b).isVisible(), false);
+    for (const msg of [...positions("a"), ...positions("b")])
+      assert.deepEqual(Object.keys(msg).sort(), ["floor", "peer", "row", "seat", "type", "x", "y"]);
     assert.deepEqual(writes.map(change => change.action), ["reserve", "cancel", "reserve"]);
     for (const change of writes) assert.deepEqual(Object.keys(change).sort(), ["action", "actor", "day", "deskId"]);
     assert.deepEqual(errors, []);

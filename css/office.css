@@ -183,6 +183,8 @@
     transform: rotate(360deg);
   }
 }
+#pins .self.peer { background: #24579a; }
+#pins .self.peer::after { border-top-color: #24579a; }
 #presence {
   top: var(--g);
   right: max(var(--g), env(safe-area-inset-right));

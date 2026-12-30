@@ -24,7 +24,7 @@
 | type | Kolom selain type | Aturan |
 | --- | --- | --- |
 | `presence` | `peer`, `online` | Pengenal sementara dan status boolean, terpisah dari pemesanan |
-| `position` | `peer`, `floor`, `x`, `y` | Posisi kaki dalam piksel dunia yang dapat dilalui |
+| `position` | `peer`, `floor`, `x`, `y` | Posisi kaki dalam piksel dunia yang dapat dilalui. [Varian 6D](fase-6D.md#alur-posisi) juga memuat `row` dan `seat` dengan validasi tersendiri. |
 | `cursor` | `peer`, `floor`, `x`, `y` | Titik dalam batas peta. Kursor boleh berada di atas furnitur |
 | `desk:changed` | `deskId`, `day` | ID sah dan hari aktif. Minta pembacaan ulang dari adaptor. Pesan tidak menentukan kepemilikan |
 | `talk:request` | `peer`, `recipient` | Hanya diteruskan ke penerima yang berbeda dari pengirim. Tidak membuka panggilan |

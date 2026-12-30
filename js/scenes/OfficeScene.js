@@ -5,7 +5,8 @@ import { background } from "./floor.js";
 import { newGait, feet, step, resetFeet, restFrame, SPEED, AVATAR_SCALE } from "../systems/gait.js";
 import { legs, beltY } from "../systems/legs.js";
 import { canvas, poses, pivot } from "../systems/art.js";
-import { route, deskAt } from "../systems/plan.js";
+import { route, deskAt, lineClear } from "../systems/plan.js";
+import { PeerActor } from "./PeerActor.js";
 import { bindInput } from "../systems/input.js";
 
 const clamp = Phaser.Math.Clamp;
@@ -73,9 +74,9 @@ export class OfficeScene extends Phaser.Scene {
     this.enter(1);
     this.bus.emit("scene:ready");
   }
-  register(key, sheet) {
+  register(key, sheet, pose) {
     const texture = this.textures.addCanvas(key, sheet);
-    const meta = key.startsWith("sit-") ? poses.sit : key.startsWith("view-") ? poses.stand : poses[key];
+    const meta = pose ?? (key.startsWith("sit-") ? poses.sit : key.startsWith("view-") ? poses.stand : poses[key]);
     if (meta)
       for (let j = 0; j < meta.rows; j++)
         for (let i = 0; i < meta.cols; i++) {
@@ -122,6 +123,10 @@ export class OfficeScene extends Phaser.Scene {
     this.map = this.plans[number - 1];
     this.camera.setBackgroundColor(floorColor[number]);
     this.position = { ...this.map[location] };
+    if (this.office.repository.syncActor === "b" && location === "start") {
+      const beside = { x: this.position.x + 96, y: this.position.y };
+      if (lineClear(this.map, this.position, beside)) this.position = beside;
+    }
     this.seated = null;
     this.arrive = null;
     this.path = [];
@@ -139,6 +144,7 @@ export class OfficeScene extends Phaser.Scene {
     this.pointed = null;
     this.markers = this.add.graphics().setDepth(5000);
     this.guests = this.add.group();
+    if (this.office.repository.syncActor) this.peer = new PeerActor(this);
     this.trail = this.add.graphics().setDepth(0);
     this.shadow = this.add.ellipse(0, 0, 32, 10, 0x493e45, 0.25).setScale(AVATAR_SCALE);
     this.avatar = this.add
@@ -178,7 +184,7 @@ export class OfficeScene extends Phaser.Scene {
       this.markers.fillStyle(0x473933, 0.25).fillCircle(d.x, y + 2, 8);
       this.markers.fillStyle(0xffffff).fillCircle(d.x, y, 8);
       this.markers.fillStyle(tint).fillCircle(d.x, y, 5.5);
-      if (this.office.ready && taken && !mine) {
+      if (this.office.ready && taken && !mine && !this.peer) {
         const row = rowFor(d.x - d.seat.x, d.y - d.seat.y);
         const seatKey = this.wardrobe.guest(taken);
         const guest = this.add
@@ -281,19 +287,24 @@ export class OfficeScene extends Phaser.Scene {
     const { x, y } = this.target;
     const { width, height } = this.scale;
     const last = this.lastView;
+    const remote = this.peer?.sprite.visible ? this.peer.sprite : null;
+    const pose = remote && this.peer.mode;
     const desk = this.seated?.id ? this.seated : null;
     // Idle animation changes the sprite frame, not the projection of labels.
     if (last && last.x === x && last.y === y && last.zoom === cam.zoom &&
         last.width === width && last.height === height && last.follow === this.follow &&
         last.fit === this.fit && last.pointed === this.pointed && last.seated === this.seated &&
-        last.ax === this.avatar.x && last.ay === this.avatar.y && last.scaleY === this.avatar.scaleY) return;
+        last.ax === this.avatar.x && last.ay === this.avatar.y && last.scaleY === this.avatar.scaleY &&
+        last.rx === remote?.x && last.ry === remote?.y && last.pose === pose) return;
     this.lastView = {
       x, y, zoom: cam.zoom, width, height, follow: this.follow, fit: this.fit,
       pointed: this.pointed, seated: this.seated, ax: this.avatar.x, ay: this.avatar.y, scaleY: this.avatar.scaleY,
+      rx: remote?.x, ry: remote?.y, pose,
     };
     cam.centerOn(x, y);
     this.bus.emit("view:changed", {
       screen: this.project, avatar: this.screen(this.avatar), scaleY: this.avatar.scaleY,
+      remote: remote && this.screen(remote), pose,
       seated: !!this.seated, desk,
       zoom: cam.zoom, width, height,
       follow: this.follow, fit: this.fit,
@@ -526,6 +537,7 @@ export class OfficeScene extends Phaser.Scene {
     this.shadow
       .setPosition(this.avatar.x, this.avatar.y + (this.seated ? 10 : -1) * AVATAR_SCALE)
       .setDepth(p.y - 1);
+    this.peer?.update(time, dt);
     if (time >= (this.nextGuestUpdate || 0)) {
       this.nextGuestUpdate = time + 70;
       for (const guest of this.guests.getChildren()) {

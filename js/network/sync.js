@@ -1,4 +1,5 @@
 import { MockAdapter, today } from "./repository.js";
+import { validPosition } from "./position.js";
 
 const worker = "127.0.0.1:8787";
 
@@ -9,12 +10,13 @@ export function syncDemo(params, origin, model, plans, notify) {
   return new SharedDemo(model, actor, ids, notify);
 }
 
-// Only desk assignments and temporary presence for the two demo actors are shared.
+// Demo peers share desk assignments, presence and movement without personal profiles.
 class SharedDemo extends MockAdapter {
   constructor(model, actor, ids, notify) {
     super(model);
     this.syncActor = actor;
     this.peer = "demo-" + actor;
+    this.other = actor === "a" ? "demo-b" : "demo-a";
     this.present = new Set();
     this.name = "Demo " + actor.toUpperCase();
     this.key += ".sync." + actor;
@@ -36,6 +38,21 @@ class SharedDemo extends MockAdapter {
   getDesks() { return this.snapshot(); }
   createReservation({ desk }) { return this.snapshot("reserve", desk); }
   cancelReservation({ desk }) { return this.snapshot("cancel", desk); }
+
+  publish(map, point, row, seated, now) {
+    if (!this.present.has(this.peer) || now < this.nextMove || !this.sendMove) return;
+    const previous = this.lastMove;
+    if (previous && previous.floor === map.floor && previous.x === point.x && previous.y === point.y &&
+        previous.row === row && previous.seated === seated) return;
+    const seat = seated?.lounge ? [seated.x, seated.y] : seated ? "desk" : null;
+    const { x, y } = point;
+    const frame = { type: "position", floor: map.floor, x, y, row, seat };
+    if (!validPosition(frame) || !map.clear(x, y)) return;
+    if (this.sendMove(JSON.stringify(frame))) {
+      this.lastMove = { floor: map.floor, x, y, row, seated };
+      this.nextMove = now + 100;
+    }
+  }
 
   async snapshot(action, deskId) {
     const options = {
@@ -65,6 +82,8 @@ class SharedDemo extends MockAdapter {
       clearTimeout(renew);
       clearTimeout(expiry);
       this.present.clear();
+      this.remote = this.lastMove = null;
+      this.nextMove = 0;
     };
     const scheduleRenewal = ws => {
       clearTimeout(renew);
@@ -78,6 +97,11 @@ class SharedDemo extends MockAdapter {
         ws.close(4000, "presence timeout");
         retryLater();
       }, 65000);
+    };
+    this.sendMove = wire => {
+      if (!this.signedIn || socket?.readyState !== 1 || socket.bufferedAmount > 2048) return false;
+      socket.send(wire);
+      return true;
     };
     this.updateSession = () => {
       clearPresence();
@@ -115,16 +139,28 @@ class SharedDemo extends MockAdapter {
         refresh(); // Cover changes between the initial read and connection, including reconnects.
       };
       ws.onmessage = ({ data }) => {
-        if (socket !== ws || typeof data !== "string" || data.length > 160) return;
+        if (socket !== ws || typeof data !== "string" || data.length > 220) return;
         let msg;
         try { msg = JSON.parse(data); } catch { return; }
+        if (msg?.type === "position") {
+          if (this.signedIn && msg.peer === this.other && this.present.has(this.peer) &&
+              this.present.has(msg.peer) && validPosition(msg, true)) {
+            const floorChanged = this.remote?.floor !== msg.floor;
+            this.remote = msg;
+            if (floorChanged) this.notify();
+          }
+          return;
+        }
         if (!msg || Object.keys(msg).length !== 3) return;
         if (msg.type === "presence") {
           if (!this.signedIn || !["demo-a", "demo-b"].includes(msg.peer) || typeof msg.online !== "boolean") return;
           if (msg.peer === this.peer && msg.online) scheduleRenewal(ws);
           if (this.present.has(msg.peer) === msg.online) return;
           if (msg.online) this.present.add(msg.peer);
-          else this.present.delete(msg.peer);
+          else {
+            this.present.delete(msg.peer);
+            this.remote = null;
+          }
           this.notify();
           return;
         }
@@ -164,6 +200,7 @@ class SharedDemo extends MockAdapter {
       window.removeEventListener("pageshow", resume);
       window.removeEventListener("pagehide", hide);
       this.updateSession = undefined;
+      this.sendMove = undefined;
       stopPolling();
       pause();
     };

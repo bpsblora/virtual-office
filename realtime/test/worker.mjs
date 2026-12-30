@@ -8,6 +8,7 @@ import { Miniflare } from "miniflare";
 
 const config = JSON.parse(readFileSync(new URL("../wrangler.json", import.meta.url), "utf8"));
 const script = readFileSync(new URL("../" + config.main, import.meta.url), "utf8");
+const positionModule = readFileSync(new URL("../../js/network/position.js", import.meta.url), "utf8");
 const [binding] = config.durable_objects.bindings;
 const origin = "http://" + config.dev.ip + ":" + config.dev.port;
 
@@ -20,7 +21,13 @@ async function run({ store, mode = config.vars.SIREJA_MODE, office = true, port 
     workers: [{
       config: {
         name: config.name, compatibilityDate: config.compatibility_date, env, exports: config.exports,
-        manifest: { mainModule: config.main, modules: { [config.main]: { type: "esm", contents: script } } },
+        manifest: {
+          mainModule: "realtime/" + config.main,
+          modules: {
+            ["realtime/" + config.main]: { type: "esm", contents: script },
+            "js/network/position.js": { type: "esm", contents: positionModule },
+          },
+        },
       },
       dev: {
         outboundService: {
@@ -52,8 +59,8 @@ const ok = { mode: "local-demo", status: "ok" };
 const ready = { mode: "local-demo", status: "ready", schema: 2 };
 const unavailable = { mode: "local-demo", status: "unavailable" };
 
-if (process.env.SIREJA_REVIEW_6B === "1" || process.env.SIREJA_REVIEW_6C === "1") {
-  test("Chrome menyinkronkan kehadiran dan status meja lewat Worker sementara", async () => {
+if (["6B", "6C", "6D"].some(phase => process.env["SIREJA_REVIEW_" + phase] === "1")) {
+  test("Chrome menyinkronkan gerak, kehadiran dan status meja lewat Worker sementara", async () => {
     const { review } = await import("../../tools/review-6B.mjs");
     await run({ port: config.dev.port }, review);
   });
@@ -179,6 +186,56 @@ test("Hanya akun yang masuk menerima daftar, satu akun dihitung sekali hingga je
   });
 });
 
+const point = { type: "position", floor: 1, x: 1088, y: 1200, row: 0, seat: null };
+const sendPoint = (client, fields = {}) => client.socket.send(JSON.stringify({ ...point, ...fields }));
+
+test("Posisi terakhir hanya untuk rekan yang masuk dan tidak mengubah reservasi", async () => {
+  await run({}, async (probe, send) => {
+    const a = await listen(send), guest = await listen(send), b = await listen(send);
+    const aIn = presence("demo-a", true), bIn = presence("demo-b", true);
+    a.socket.send("join:a");
+    await expectFrames(a, presence("demo-b", false), aIn);
+    sendPoint(a);
+    a.socket.send("renew");
+    await expectFrames(a, presence("demo-b", false), aIn);
+    b.socket.send("join:b");
+    await expectFrames(b, aIn, bIn, { ...point, peer: "demo-a" });
+    await expectFrames(a, bIn);
+    const upstairs = { floor: 2, x: 941, y: 505, row: 1 };
+    sendPoint(a, upstairs);
+    await expectFrames(b, { ...point, ...upstairs, peer: "demo-a" });
+    const duplicate = await listen(send);
+    duplicate.socket.send("join:a");
+    await expectFrames(duplicate, bIn, aIn);
+    sendPoint(duplicate);
+    await expectFrames(b, { ...point, peer: "demo-a" });
+    duplicate.socket.close();
+    await expectFrames(b, { ...point, ...upstairs, peer: "demo-a" });
+    assert.deepEqual(a.messages, []);
+    assert.deepEqual(guest.messages, []);
+    await probe("/desks", 200, { tgl: today(), desks: {} }, { headers });
+    for (const client of [a, guest, b]) client.socket.close();
+  });
+});
+
+test("Tamu, identitas palsu, koordinat liar dan banjir posisi ditolak", { timeout: 12000 }, async () => {
+  await run({}, async (_, send) => {
+    for (const invalid of [null, { peer: "demo-b" }, { token: "test" }, { x: -5 }, { floor: 3 },
+      { y: 1600, floor: 2 }, { row: 5 }, { seat: [300, 300] }, "burst"]) {
+      const client = await listen(send);
+      if (invalid !== null) {
+        client.socket.send("join:a");
+        await expectFrames(client, presence("demo-b", false), presence("demo-a", true));
+      }
+      const closed = new Promise(resolve => client.socket.addEventListener("close", resolve));
+      if (invalid === "burst") {
+        for (let i = 0; i < 8; i++) sendPoint(client, { x: 1088 + i });
+      } else sendPoint(client, invalid);
+      assert.equal((await closed).code, 1008);
+    }
+  });
+});
+
 if (process.env.SIREJA_LEASE_TEST === "1") {
   test("Alarm mengeluarkan sesi diam, sementara akun yang memperbarui koneksi tetap hadir", { timeout: 100000 }, async () => {
     await run({}, async (probe, send) => {
@@ -187,11 +244,13 @@ if (process.env.SIREJA_LEASE_TEST === "1") {
       await expectFrames(a, presence("demo-b", false), presence("demo-a", true));
       b.socket.send("join:b");
       await expectFrames(b, presence("demo-a", true), presence("demo-b", true));
+      sendPoint(b);
+      await expectFrames(a, presence("demo-b", true), { ...point, peer: "demo-b" });
       const closed = new Promise(resolve => b.socket.addEventListener("close", resolve));
       const renewal = setInterval(() => a.socket.send("renew"), 30000);
       try {
         assert.equal((await closed).code, 4000);
-        const event = a.messages.find(frame => !frame.online);
+        const event = a.messages.find(frame => frame.type === "presence" && !frame.online);
         assert.deepEqual(event, presence("demo-b", false));
         a.messages.length = 0;
         a.socket.send("renew");

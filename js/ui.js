@@ -299,6 +299,10 @@ export class OfficeUI {
       add([m.floor === 1 ? "Naik ke Lt. 2" : "Turun ke Lt. 1", m.stair.x, m.stair.y - 164], "stairs"),
     );
     this.self = add([this.office.avatar?.status || "Anda", 0, 0], "self");
+    if (this.office.repository.syncActor) {
+      this.peerPin = add([this.office.repository.other === "demo-a" ? "Demo A" : "Demo B", 0, 0], "self peer");
+      this.peerPin.el.hidden = true;
+    }
     this.count();
   }
   count() {
@@ -377,6 +381,17 @@ export class OfficeUI {
         pinY = Math.min(pinY, markerY - 10 * view.zoom - 6);
     }
     place(this.self, p.x, pinY, !view.fit);
+    if (this.peerPin) {
+      const peer = view.remote;
+      if (!peer || view.fit) this.peerPin.el.hidden = true;
+      else {
+        const offset = (view.pose === "sit" ? 49 : 59) * view.scaleY * view.zoom;
+        let y = peer.y - offset - 5;
+        if (Math.abs(peer.x - p.x) < 64 && Math.abs(y - pinY) < 28) y = pinY - 29;
+        if (this.peerPin.el.dataset.pose !== view.pose) this.peerPin.el.dataset.pose = view.pose;
+        place(this.peerPin, peer.x, y, true);
+      }
+    }
     for (const [id, on] of [
       ["follow", view.follow],
       ["overview", view.fit],
@@ -412,7 +427,9 @@ export class OfficeUI {
       const online = known && repository.present.has(peer);
       const name = peer === "demo-a" ? "Demo A" : "Demo B";
       label(row.querySelector("span"), name + (peer === repository.peer ? " (Anda)" : ""));
-      label(row.querySelector("small"), known ? (online ? "Hadir" : "Tidak hadir") : "Menunggu");
+      const floor = peer === repository.remote?.peer ? repository.remote.floor : null;
+      label(row.querySelector("small"), !known ? "Menunggu" : !online ? "Tidak hadir" :
+        floor ? "Hadir · Lt. " + floor : "Hadir");
       row.classList.toggle("online", online);
     }
   }

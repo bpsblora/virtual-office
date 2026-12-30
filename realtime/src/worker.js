@@ -1,4 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
+import { validPosition } from "../../js/network/position.js";
 
 const mode = "local-demo";
 const schema = 2;
@@ -48,20 +49,49 @@ export class OfficeRoom extends DurableObject {
     catch { /* A closing socket will be removed by the runtime. */ }
   }
 
+  // A new listener also sees stationary peers. Never replay a position back to its owner.
+  latest(peer, sockets) {
+    return sockets.map(ws => ws.deserializeAttachment())
+      .filter(s => s.peer === peer && s.position).sort((a, b) => b.sentAt - a.sentAt)[0]?.position;
+  }
+
+  move(socket, session, data) {
+    let position;
+    try { position = JSON.parse(data); } catch { return false; }
+    if (!validPosition(position) || session.expires <= Date.now()) return false;
+    // Allow a small network burst while bounding sustained updates per socket.
+    const now = Date.now();
+    const budget = Math.min(3, (session.budget ?? 3) + (now - (session.sentAt ?? now)) / 100);
+    if (budget < 1) return false;
+    const frame = JSON.stringify({ ...position, peer: session.peer });
+    socket.serializeAttachment({ ...session, position: frame, sentAt: now, budget: budget - 1 });
+    for (const ws of this.members()) {
+      if (ws.deserializeAttachment().peer === session.peer) continue;
+      try { ws.send(frame); } catch { /* The roster handles disconnections. */ }
+    }
+    return true;
+  }
+
   leave(socket) {
     const peer = socket.deserializeAttachment()?.peer;
     if (!peer) return;
     if (socket.readyState === 1) socket.serializeAttachment(null);
     const others = this.members().filter(ws => ws !== socket);
-    if (others.some(ws => ws.deserializeAttachment().peer === peer)) return;
-    for (const ws of others) this.presence(ws, peer, false);
+    const remaining = others.some(ws => ws.deserializeAttachment().peer === peer);
+    const fallback = remaining && this.latest(peer, others);
+    for (const ws of others) {
+      if (!remaining) this.presence(ws, peer, false);
+      else if (fallback && ws.deserializeAttachment().peer !== peer) ws.send(fallback);
+    }
   }
 
   async webSocketMessage(socket, data) {
-    const current = socket.deserializeAttachment()?.peer;
+    const session = socket.deserializeAttachment();
+    const current = session?.peer;
     if (data === "leave") return this.leave(socket);
     const join = data === "join:a" || data === "join:b";
     if (current ? data !== "renew" : !join) {
+      if (current && typeof data === "string" && data.length <= 180 && this.move(socket, session, data)) return;
       this.leave(socket);
       return socket.close(1008, "invalid command");
     }
@@ -69,11 +99,15 @@ export class OfficeRoom extends DurableObject {
     const others = this.members().filter(ws => ws !== socket);
     const online = new Set(others.map(ws => ws.deserializeAttachment().peer));
     const expires = Date.now() + leaseMs;
-    socket.serializeAttachment({ peer, expires });
+    socket.serializeAttachment({ ...session, peer, expires });
     // Send the caller's confirmation last so its initial roster is complete.
     const other = peers.find(id => id !== peer);
     this.presence(socket, other, online.has(other));
     this.presence(socket, peer, true);
+    if (!current) {
+      const position = this.latest(other, others);
+      if (position) socket.send(position);
+    }
     if (!current && !online.has(peer)) {
       for (const ws of others) this.presence(ws, peer, true);
     }

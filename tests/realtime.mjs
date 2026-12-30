@@ -4,6 +4,8 @@ import { createPlan } from "../js/systems/plan.js";
 import { createEvents } from "../js/events.js";
 import { Office, today } from "../js/network/office.js";
 import { disabledVoice, sharedZone, simulate } from "../contracts/realtime.js";
+import { interpolate, peerSeat } from "../js/scenes/PeerActor.js";
+import { validPosition } from "../js/network/position.js";
 
 const deny = () => assert.fail("Tidak boleh membuka koneksi atau perangkat");
 globalThis.fetch = deny;
@@ -50,6 +52,32 @@ stop();
 send(talk);
 assert.equal(requests, 1);
 assert.equal(changes, 1);
+
+const map = plans[0];
+const point = { type: "position", floor: 1, x: 1088, y: 1200, row: 2, seat: null };
+const remote = { ...point, peer: "demo-a" };
+assert(validPosition(point));
+assert(!validPosition(remote));
+assert(send(remote));
+assert(!send({ ...remote, token: "test" }));
+assert(!send({ ...remote, row: 4 }));
+assert(!send({ ...remote, seat: [1400, 1176] }));
+assert(!send({ ...remote, x: 1410, y: 1176 }));
+const end = { x: 1108, y: 1200 };
+assert.deepEqual(interpolate(map, point, end, 50), { x: 1098, y: 1200 });
+assert.equal(interpolate(map, point, end, 100), end);
+assert.equal(interpolate({ clear: x => x < 1095 || x > 1105 }, point, end, 50), end);
+const far = { x: 1200, y: 1200 };
+assert.equal(interpolate(map, point, far, 25), far);
+const sofa = { ...remote, x: 1410, y: 1210, row: 0, seat: [1410, 1176] };
+assert(send(sofa));
+assert(peerSeat(map, office, sofa).lounge);
+assert(!peerSeat(map, office, { ...sofa, row: 2 }));
+const deskPose = { ...remote, ...map.desks[0].seat, seat: "desk" };
+assert(!peerSeat(map, office, deskPose));
+const assigned = { ready: true, desks: { [map.desks[0].id]: { id: "sync-a" } } };
+assert.equal(peerSeat(map, assigned, deskPose), map.desks[0]);
+assert(!peerSeat(map, assigned, { ...deskPose, peer: "demo-b" }));
 
 // Assign roles only in the test fixture. Do not designate a real office meeting room.
 const room = plans[1].rooms.find(r => r.name === "Teknis");

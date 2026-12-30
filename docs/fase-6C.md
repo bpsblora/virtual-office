@@ -1,5 +1,7 @@
 # Fase 6C · Kehadiran langsung di simulasi bersama
 
+Catatan historis 6C. [Fase 6D](fase-6D.md) menambahkan pengiriman posisi sementara dan pose melalui kanal yang sama.
+
 30 Desember 2026 (WIB) · Selesai di `develop` lokal. [Cadangan GitHub](https://github.com/bpsblora/virtual-office/commit/588c20f35429c782347971f541615bea69ad21bd) sampai 6B. Simulasi publik tetap 5E.
 
 **Hadir** berarti akun demo sudah masuk dan sedikitnya satu jendela terlihat serta terhubung ke Worker lokal. Dua jendela dengan akun yang sama dihitung sekali. Seseorang dapat hadir tanpa memesan meja. Keluar, menutup jendela atau beralih tab tidak membatalkan reservasi. Status ini tidak mengukur aktivitas kerja atau kehadiran fisik.
