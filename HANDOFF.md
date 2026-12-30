@@ -1,14 +1,14 @@
 # SIREJA V2 · Serah terima pengembangan
 
-Diperbarui 25 Desember 2026 (WIB). Folder ini adalah akar proyek. Simulasi, aset, sumber gambar, pengujian dan pembuat paket situs dapat dijalankan tanpa direktori lama.
+Diperbarui 30 Desember 2026 (WIB). Folder ini adalah akar proyek. Simulasi, aset, sumber gambar, pengujian dan pembuat paket situs dapat dijalankan tanpa direktori lama.
 
-**Posisi terakhir** — Pemilik menyetujui fase 3, 4 dan 4.5A–D. [Uji sintetis 5G.4](docs/fase-5G.4.md) dan [evaluasi 5G.5](docs/fase-5G.5.md) selesai. Pertahankan simulasi 5E. Penerapan produksi belum disetujui. Target biaya operasional tambahan Rp0 per bulan. Infrastruktur dan SSO belum dipilih atau diaktifkan. [Simulasi publik](https://bpsblora.github.io/virtual-office/) aktif dengan akun contoh. **Tunggu konfirmasi pemilik sebelum fase 6 atau perubahan server.** Migrasi ke Grid Engine tetap paling akhir, setelah fase 6J. Belum ada transaksi Google Sheets asli atau perubahan deployment Apps Script.
+**Posisi terakhir** — [Fase 6A](docs/fase-6A.md) selesai di `develop` lokal. Worker dan satu Durable Object SQLite berjalan terpisah dari aplikasi. [Simulasi publik 5E](https://bpsblora.github.io/virtual-office/) tetap memakai akun contoh. Sesuai [evaluasi 5G.5](docs/fase-5G.5.md), migrasi produksi ditunda. Infrastruktur produksi dan SSO belum dipilih atau diaktifkan. Target biaya operasional tambahan Rp0 per bulan. **Tunggu konfirmasi pemilik sebelum 6B atau perubahan server.** Migrasi Grid Engine tetap paling akhir setelah 6J. Belum ada transaksi Google Sheets asli atau perubahan deployment Apps Script.
 
 ## Riwayat Git
 
 - Riwayat lokal pada cabang `main` dimulai dari commit `f0e7689`, bertag `v2.0.0-alpha.4`. Commit ini memuat 152 berkas hasil pemindahan sebelum revisi dokumentasi. Tag tersebut menandai kondisi awal dan tidak menandakan persetujuan fase 3 dan 4.
-- Remote `origin` mengarah ke [cabang cadangan publik sireja-v2](https://github.com/bpsblora/virtual-office/tree/sireja-v2). Cadangan `sireja-v2` terverifikasi sampai [fase 5E](https://github.com/bpsblora/virtual-office/commit/e8f8c088dba4ffae2f2aa848b91cd86283cfb041) (`e8f8c08`). Cabang terpisah [gh-pages](https://github.com/bpsblora/virtual-office/tree/gh-pages) hanya berisi paket simulasi 5E (`28f68d0`). Hasil 5F sampai 5G.5 tersimpan di Git lokal. Periksa ujung cabang dengan `git ls-remote origin refs/heads/sireja-v2`. Setiap unggahan berikutnya memerlukan izin pemilik.
-- Cabang `experiment/phaser4` memuat eksperimen 4.5A. Cabang `develop` memuat hasil sampai 5G.5. Periksa dengan `git log --oneline --decorate --all` dan `git diff --stat main develop`. Gunakan `git status -sb` untuk memastikan cabang dan perubahan lokal sebelum bekerja.
+- Remote `origin` mengarah ke [cabang cadangan publik sireja-v2](https://github.com/bpsblora/virtual-office/tree/sireja-v2). Cadangan terverifikasi sampai [fase 5G.5](https://github.com/bpsblora/virtual-office/commit/16bd5623fc9a8ea2388ff0255f143fc614fb2b42) (`16bd562`). Cabang [gh-pages](https://github.com/bpsblora/virtual-office/tree/gh-pages) hanya berisi paket simulasi 5E (`28f68d0`). Hasil 6A masih lokal. Periksa ujung cabang dengan `git ls-remote origin refs/heads/sireja-v2`. Setiap unggahan berikutnya memerlukan izin pemilik.
+- Cabang `experiment/phaser4` memuat eksperimen 4.5A. Cabang `develop` memuat hasil sampai 6A. Periksa dengan `git log --oneline --decorate --all` dan `git diff --stat main develop`. Gunakan `git status -sb` untuk memastikan cabang dan perubahan lokal sebelum bekerja.
 
 **Hasil pemeriksaan setelah pemindahan** — Ketujuh kelompok tes lokal lulus. Di `?demo`, karakter berangkat dari lantai 1, tiba dan duduk di TEKNIS-1 di lantai 2. Pembatalan mengembalikan ketersediaan meja. Pemeriksaan jalur editor berhasil untuk semua meja, pintu masuk dan tangga.
 
@@ -23,7 +23,7 @@ python -m http.server 3000 --bind 127.0.0.1
 
 3. Buka [simulasi kantor](http://127.0.0.1:3000/?demo). Biarkan terminal aktif dan gunakan Ctrl+C untuk menghentikannya. Modul JavaScript dan peta harus dimuat lewat HTTP. Jika port 3000 dipakai, pilih port lain dan sesuaikan alamat di browser.
 4. Gunakan **Masuk → Masuk sebagai demo**. Uji **Cari meja → TEKNIS-1 → Pesan meja** dari lantai 1. Pastikan karakter naik tangga, tiba dan duduk. Coba **Meja saya → Batalkan**. Uji profil, gerakan dan editor sesuai [panduan tinjauan](README.md#tinjauan-tahap-3-dan-4).
-5. Untuk menjalankan tes, buka terminal kedua di folder yang sama dengan Node.js 22.7 atau lebih baru. Tidak perlu mengunduh paket npm.
+5. Untuk menjalankan tes utama, buka terminal kedua di folder yang sama dengan Node.js 22.7 atau lebih baru. Tidak perlu mengunduh paket npm. [Tes Worker 6A](docs/fase-6A.md#menjalankan-di-windows) terpisah dan membutuhkan Node.js minimal 22.19 serta paket di `realtime/`. Saat pindah PC, pasang ulang paket dari lockfile. Abaikan `realtime/node_modules/` dan `realtime/.wrangler/`.
 
 ```powershell
 node --test "tests/*.mjs"
@@ -66,7 +66,8 @@ Kode dan aset ikut saat folder disalin. Pengaturan lokal tersimpan per profil br
 | 5G.3 | [Basis data, migrasi dan pemulihan](docs/fase-5G.3.md) | Selesai sebagai rancangan. [SQL PostgreSQL](docs/fase-5G.3.sql) diuji pada 5G.4. |
 | 5G.4 | [Migrasi sintetis dan pemulihan](docs/fase-5G.4.md) | Lulus. Klaster uji sementara sudah ditutup. |
 | 5G.5 | [Evaluasi kesiapan penerapan](docs/fase-5G.5.md) | Evaluasi selesai. Rekomendasi teknis menunda migrasi produksi. Keputusan pemilik masih diperlukan. |
-| 6A–6J | Kehadiran langsung, komunikasi dan rapat | Belum dimulai. Tunggu persetujuan pemilik untuk 6A. |
+| 6A | [Worker dan Durable Object SQLite](docs/fase-6A.md) | Selesai secara lokal. Tiga tes Worker dan sembilan kelompok regresi lulus. |
+| 6B–6J | WebSocket, status meja, kehadiran, komunikasi dan rapat | Belum dimulai. Tunggu persetujuan pemilik untuk 6B. |
 | Tahap akhir | Migrasi navigasi ke Grid Engine | Setelah 6J dan persetujuan pemilik |
 
 Lihat [cakupan tiap subfase](README.md#tahapan-pengembangan). Pertahankan Phaser 3.90.0 dan navigasi saat ini sampai ada keputusan migrasi berdasarkan hasil perbandingan. Pertahankan 48 ID meja, 196 rute denah bawaan, kompatibilitas profil, editor dan kontrak API Google Apps Script. Perubahan parameter API atau kolom Sheets memerlukan persetujuan tersendiri.
@@ -90,6 +91,7 @@ Lihat [cakupan tiap subfase](README.md#tahapan-pengembangan). Pertahankan Phaser
 | Profil | `js/profile/`. Set lengkap atau atasan saja, pratinjau, status dan aksesori. Jaga urutan kolom profil terkompresi dan batas 400 karakter. |
 | Editor | `js/admin/`. Fokus objek, salin furnitur, putar, urung, peringatan benturan, fasilitas dan pemeriksaan jalur dua lantai di worker lokal. Lihat [katalog aset](http://127.0.0.1:3000/aset.html). |
 | Reservasi | `js/reservation.js`, `js/network/office.js`, `js/network/config.js`. Daftar meja dapat dibaca tanpa login. Kepemilikan diverifikasi lewat ID pegawai. Tanggal memakai WIB. |
+| Worker lokal | `realtime/wrangler.json`, `realtime/src/worker.js` dan `realtime/test/worker.mjs`. Pemeriksaan `/health` dan `/ready` hanya pada komputer lokal. Terpisah dari ZIP situs. |
 | Tes kompatibilitas | `tests/fixtures/` memuat acuan format profil dan daftar ID meja lama. Keduanya sengaja terpisah dari kode aktif agar perubahan yang tidak kompatibel terdeteksi. |
 
 ## Batas integrasi
@@ -104,4 +106,4 @@ Fase 5B memakai dua pegawai sintetis, layanan Google tiruan di memori dan Chrome
 
 ## Prompt untuk sesi Codex baru
 
-> Baca HANDOFF.md, README.md dan docs/fase-5G.5.md. Lanjutkan dalam bahasa Indonesia. Periksa cabang Git dan jalankan tes lokal. Cabang sireja-v2 berisi cadangan sampai 5E. Simulasi 5E tetap aktif di gh-pages. Target biaya operasional tambahan Rp0 per bulan. Uji sintetis 5G.4 dan evaluasi 5G.5 selesai di develop lokal. Belum ada migrasi produksi. Keputusan penyedia, izin lokasi data dan kesiapan SSO instansi masih perlu dikonfirmasi. Tunggu konfirmasi saya sebelum fase 6 atau tiap subfase berikutnya. Jangan mengunggah perubahan, melakukan transaksi asli atau memublikasikan situs tanpa izin khusus. Tunda migrasi Grid Engine hingga tahap terakhir setelah fase 6J.
+> Baca HANDOFF.md, README.md, docs/fase-5G.5.md dan docs/fase-6A.md. Lanjutkan dalam bahasa Indonesia. Periksa cabang Git dan jalankan tes lokal. Cadangan sireja-v2 sampai 5G.5. Simulasi 5E tetap aktif di gh-pages. Fase 6A selesai di develop lokal. Belum ada WebSocket, aktivasi Cloudflare atau migrasi produksi. Target biaya operasional tambahan Rp0 per bulan. Keputusan penyedia, izin lokasi data dan kesiapan SSO instansi masih perlu dikonfirmasi. Tunggu konfirmasi saya sebelum 6B dan tiap subfase berikutnya. Jangan mengunggah perubahan, melakukan transaksi asli atau memublikasikan situs tanpa izin khusus. Tunda migrasi Grid Engine hingga tahap terakhir setelah fase 6J.

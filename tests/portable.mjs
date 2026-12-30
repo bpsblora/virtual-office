@@ -18,6 +18,10 @@ const read = (path) => readFileSync(new URL(path, root), "utf8");
 function check(file, ref) {
   const path = ref.split(/[?#]/)[0];
   if (!path || ref.startsWith("node:")) return;
+  // The isolated Worker runs in workerd, never in the static site.
+  if (file === "realtime/src/worker.js" && ref === "cloudflare:workers") return;
+  if (file.startsWith("realtime/test/") &&
+      Object.hasOwn(JSON.parse(read("realtime/package.json")).devDependencies, ref)) return;
   assert(!path.startsWith("/") && !path.includes("\\"), file + " → " + ref);
   const local = posix.join(posix.dirname(file), path.endsWith("/") ? path + "index.html" : path);
   assert(files.has(local), file + " → " + ref + " tidak ditemukan di proyek. Periksa juga kapitalisasi.");
