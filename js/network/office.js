@@ -97,6 +97,7 @@ export class Office {
     this.token = token;
     this.until = until;
     this.user = { id: result.id, name: result.nama };
+    this.repository.setSignedIn?.(true);
     clearTimeout(this.expiry);
     this.expiry = setTimeout(() => this.logout(), Math.max(0, until - Date.now()));
     this.expiry.unref?.(); // Do not keep a local Node test process alive.
@@ -116,6 +117,7 @@ export class Office {
     }
     if (this.demo) this.lastDemo = this.avatar;
     this.avatar = this.user = this.token = null;
+    this.repository.setSignedIn?.(false);
     this.change();
   }
   apply(data) {

@@ -52,8 +52,8 @@ const ok = { mode: "local-demo", status: "ok" };
 const ready = { mode: "local-demo", status: "ready", schema: 2 };
 const unavailable = { mode: "local-demo", status: "unavailable" };
 
-if (process.env.SIREJA_REVIEW_6B === "1") {
-  test("Dua jendela Chrome berbagi status meja melalui Worker sementara", async () => {
+if (process.env.SIREJA_REVIEW_6B === "1" || process.env.SIREJA_REVIEW_6C === "1") {
+  test("Chrome menyinkronkan kehadiran dan status meja lewat Worker sementara", async () => {
     const { review } = await import("../../tools/review-6B.mjs");
     await run({ port: config.dev.port }, review);
   });
@@ -127,6 +127,83 @@ const post = data => ({ method: "POST", headers, body: JSON.stringify(data) });
 const today = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta" }).format(new Date());
 const reserve = { day: today(), action: "reserve", deskId: "ipds-6", actor: "a" };
 
+async function listen(send) {
+  const response = await send("/ws", ws);
+  assert.equal(response.status, 101);
+  const socket = response.webSocket;
+  const messages = [];
+  socket.addEventListener("message", event => messages.push(JSON.parse(event.data)));
+  socket.accept();
+  return { socket, messages };
+}
+
+const presence = (peer, online) => ({ type: "presence", peer, online });
+async function expectFrames(listener, ...frames) {
+  const limit = Date.now() + 3000;
+  while (listener.messages.length < frames.length && Date.now() < limit)
+    await new Promise(resolve => setTimeout(resolve, 15));
+  assert.deepEqual(listener.messages.splice(0), frames);
+}
+
+test("Hanya akun yang masuk menerima daftar, satu akun dihitung sekali hingga jendela terakhir ditutup", async () => {
+  await run({}, async (probe, send) => {
+    const guest = await listen(send), a = await listen(send), b = await listen(send), copy = await listen(send);
+    const aIn = presence("demo-a", true), aOut = presence("demo-a", false);
+    const bIn = presence("demo-b", true), bOut = presence("demo-b", false);
+    a.socket.send("join:a");
+    await expectFrames(a, bOut, aIn);
+    b.socket.send("join:b");
+    await expectFrames(b, aIn, bIn);
+    await expectFrames(a, bIn);
+    copy.socket.send("join:b");
+    await expectFrames(copy, aIn, bIn);
+    b.socket.send("leave");
+    b.socket.send("join:b");
+    await expectFrames(b, aIn, bIn);
+    b.socket.send("leave");
+    copy.socket.close();
+    await expectFrames(a, bOut);
+    a.socket.send("renew");
+    await expectFrames(a, bOut, aIn);
+    b.socket.send("join:b");
+    await expectFrames(b, aIn, bIn);
+    await expectFrames(a, bIn);
+    const closed = new Promise(resolve => a.socket.addEventListener("close", resolve));
+    a.socket.send(JSON.stringify(bOut));
+    assert.equal((await closed).code, 1008);
+    await expectFrames(b, aOut);
+    await probe("/desks", 200, { tgl: today(), desks: {} }, { headers });
+    assert.deepEqual(guest.messages, []);
+    guest.socket.close();
+    b.socket.close();
+  });
+});
+
+if (process.env.SIREJA_LEASE_TEST === "1") {
+  test("Alarm mengeluarkan sesi diam, sementara akun yang memperbarui koneksi tetap hadir", { timeout: 100000 }, async () => {
+    await run({}, async (probe, send) => {
+      const a = await listen(send), b = await listen(send);
+      a.socket.send("join:a");
+      await expectFrames(a, presence("demo-b", false), presence("demo-a", true));
+      b.socket.send("join:b");
+      await expectFrames(b, presence("demo-a", true), presence("demo-b", true));
+      const closed = new Promise(resolve => b.socket.addEventListener("close", resolve));
+      const renewal = setInterval(() => a.socket.send("renew"), 30000);
+      try {
+        assert.equal((await closed).code, 4000);
+        const event = a.messages.find(frame => !frame.online);
+        assert.deepEqual(event, presence("demo-b", false));
+        a.messages.length = 0;
+        a.socket.send("renew");
+        await expectFrames(a, presence("demo-b", false), presence("demo-a", true));
+      } finally {
+        clearInterval(renewal);
+        a.socket.close();
+      }
+    });
+  });
+}
+
 test("Layanan demo memeriksa asal, kolom, hari WIB dan daftar meja", async () => {
   await run({}, async (probe, send) => {
     for (const path of ["/ws", "/desks"]) {
@@ -152,16 +229,7 @@ test("Layanan demo memeriksa asal, kolom, hari WIB dan daftar meja", async () =>
 
 test("Dua pendengar menerima perubahan sah saja, tanpa identitas atau catatan", { timeout: 12000 }, async () => {
   await run({}, async (probe, send) => {
-    async function listen() {
-      const response = await send("/ws", ws);
-      assert.equal(response.status, 101);
-      const socket = response.webSocket;
-      const messages = [];
-      socket.addEventListener("message", event => messages.push(JSON.parse(event.data)));
-      socket.accept();
-      return { socket, messages };
-    }
-    const a = await listen(), b = await listen();
+    const a = await listen(send), b = await listen(send);
     const results = await Promise.all(["a", "b"].map(actor => send("/desks", post({ ...reserve, actor }))));
     assert.deepEqual(results.map(r => r.status).sort(), [200, 409]);
     const actor = results[0].ok ? "a" : "b";

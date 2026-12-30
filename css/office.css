@@ -183,6 +183,103 @@
     transform: rotate(360deg);
   }
 }
+#presence {
+  top: var(--g);
+  right: max(var(--g), env(safe-area-inset-right));
+  padding: 8px 12px;
+  gap: 8px;
+  min-height: 42px;
+  font-size: 13px;
+  color: var(--muted);
+}
+#presence.online {
+  color: var(--green);
+}
+#presence i:last-child svg {
+  width: 15px;
+}
+#presence:is(:hover, :has(+ :popover-open)) {
+  background: #e6f7ef;
+}
+#presence:has(+ :popover-open) i:last-child {
+  transform: rotate(180deg);
+}
+#presence-list {
+  position: fixed;
+  inset: calc(140px + env(safe-area-inset-top)) max(var(--g), env(safe-area-inset-right)) auto auto;
+  width: min(268px, 92vw);
+  max-height: calc(100dvh - 152px - env(safe-area-inset-top));
+  margin: 0;
+  padding: 16px;
+  background: var(--paper);
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+#presence-list h2 { margin: 0; font-size: 16px; }
+#presence-list ul { margin: 14px 0; padding: 0; }
+#presence-list li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-block: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+#presence-list b {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: #155a80;
+  background: #e2f3fc;
+}
+#presence-list li + li b { color: #7c4a1b; background: #ffedce; }
+#presence-list small {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+}
+#presence-list small::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: #a0b1ad;
+}
+#presence-list .online small { color: var(--green); }
+#presence-list .online small::before { background: #0ba477; }
+#presence-list p {
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+@media (max-width: 760px), (max-height: 520px) {
+  #presence { padding: 7px 10px; gap: 5px; font-size: 12px; }
+  #presence-list {
+    top: calc(121px + env(safe-area-inset-top));
+    max-height: calc(100dvh - 130px - env(safe-area-inset-top));
+  }
+}
+@media (max-width: 350px) {
+  #presence i:last-child { display: none; }
+}
+@media (max-width: 480px) and (min-height: 521px) {
+  #presence-list {
+    top: calc(176px + env(safe-area-inset-top));
+    max-height: calc(100dvh - 190px - env(safe-area-inset-top));
+  }
+}
+@media (max-height: 284px) {
+  #presence { right: calc(var(--g) + 54px); }
+}
 .office .legend {
   gap: 14px;
   border-radius: 14px;

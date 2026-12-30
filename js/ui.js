@@ -5,6 +5,8 @@ import { tools } from "./systems/plan.js";
 import { ENDPOINT } from "./network/config.js";
 const facilities = (d) => (d.tools || []).map((k) => tools[k]).join(", ");
 const paths = {
+  people: "M2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 4a3.5 3.5 0 0 1 0 7m2 3a5 5 0 0 1 4 5v1",
+  down: "M6 9l6 6 6-6",
   more: "M4 11h2v2H4zm7 0h2v2h-2zm7 0h2v2h-2z",
   arrow: "M4 12h15m-6-6 6 6-6 6",
   back: "M20 12H5m6-6-6 6 6 6",
@@ -394,6 +396,26 @@ export class OfficeUI {
   status(d) {
     return deskState(this.office, d).label;
   }
+  presence() {
+    const { repository, user } = this.office;
+    if (!repository.syncActor) return;
+    const button = $("presence"), list = $("presence-list");
+    button.hidden = !user;
+    if (!user && list.matches(":popover-open")) list.hidePopover();
+    const known = !!user && repository.connected && repository.present.has(repository.peer);
+    const count = known ? repository.present.size + " hadir" : "Menunggu";
+    label($("presence-count"), count);
+    button.ariaLabel = "Kehadiran di kantor virtual, " + count;
+    button.classList.toggle("online", known);
+    for (const row of list.querySelectorAll("[data-peer]")) {
+      const peer = row.dataset.peer;
+      const online = known && repository.present.has(peer);
+      const name = peer === "demo-a" ? "Demo A" : "Demo B";
+      label(row.querySelector("span"), name + (peer === repository.peer ? " (Anda)" : ""));
+      label(row.querySelector("small"), known ? (online ? "Hadir" : "Tidak hadir") : "Menunggu");
+      row.classList.toggle("online", online);
+    }
+  }
   hover(d) {
     this.hovered = d;
     this.hoverPin = { el: $("hover") };
@@ -402,6 +424,7 @@ export class OfficeUI {
   }
   update() {
     this.editor?.sync();
+    this.presence();
     if (this.self) this.self.el.textContent = this.office.avatar?.status || "Anda";
     this.count();
     const user = this.office.user;

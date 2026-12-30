@@ -50,6 +50,19 @@
         <button id="count" title="Perbarui status meja"><span></span><i data-icon="refresh"></i></button>
         <div id="capacity" hidden aria-hidden="true"><b></b><b></b><b></b></div>
       </div>
+      <button id="presence" class="panel" popovertarget="presence-list" hidden>
+        <i data-icon="people" aria-hidden="true"></i>
+        <span id="presence-count" aria-live="polite">Menunggu</span>
+        <i data-icon="down" aria-hidden="true"></i>
+      </button>
+      <section id="presence-list" popover aria-labelledby="presence-heading">
+        <h2 id="presence-heading">Di kantor virtual</h2>
+        <ul>
+          <li data-peer="demo-a"><b aria-hidden="true">A</b><span>Demo A</span><small></small></li>
+          <li data-peer="demo-b"><b aria-hidden="true">B</b><span>Demo B</span><small></small></li>
+        </ul>
+        <p>Hadir selama jendela simulasi terlihat dan tersambung.</p>
+      </section>
       <div class="legend panel">
         <span><b></b>Tersedia</span><span><b></b>Terisi</span><span><b></b>Meja saya</span>
       </div>

@@ -20,6 +20,7 @@ await withLocalBrowser(null, async ({ page, click, origin, prefix }) => {
   assert.equal(await page.locator("#token").isVisible(), false);
   assert.equal(await page.locator("#demo-link").count(), 0);
   await click("sign-in");
+  assert.equal(await page.locator("#presence").isVisible(), false);
   await click("search");
   await page.fill("#query", "ipds-6");
   await page.locator('[data-desk="ipds-6"]').click();
@@ -38,6 +39,7 @@ await withLocalBrowser(null, async ({ page, click, origin, prefix }) => {
     if (suffix.startsWith("?")) {
       await ready();
       await page.locator("#mode-badge").waitFor();
+      assert.equal(await page.locator("#presence").isVisible(), false);
     } else {
       await page.waitForLoadState("networkidle");
     }

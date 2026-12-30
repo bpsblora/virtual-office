@@ -1,5 +1,7 @@
 # Fase 6B · Sinkronisasi status meja lewat WebSocket
 
+Catatan historis 6B. Mulai [6C](fase-6C.md), kanal yang sama juga menerima perintah kehadiran terbatas. Status meja tetap ditentukan oleh Worker.
+
 30 Desember 2026 (WIB) · Selesai di `develop` lokal. [Cadangan GitHub](https://github.com/bpsblora/virtual-office/commit/760e537e38bc63360a79a3e130f7758c70712b8d) sampai 6A. Simulasi publik tetap 5E.
 
 ## Uji dua jendela

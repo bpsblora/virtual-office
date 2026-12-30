@@ -4,6 +4,8 @@ const mode = "local-demo";
 const schema = 2;
 const site = "http://127.0.0.1:3000";
 const cors = { "Access-Control-Allow-Origin": site, Vary: "Origin" };
+const leaseMs = 75000;
+const peers = ["demo-a", "demo-b"];
 const dayWIB = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta" });
 const desks = new Set(["pelayanan", "pengaduan"]);
 for (const [name, count] of Object.entries({ ipds: 6, pengolahan: 9, teknis: 24, tu: 7 })) {
@@ -36,12 +38,68 @@ export class OfficeRoom extends DurableObject {
     return new Response(null, { status: 101, webSocket: pair[0] });
   }
 
-  // Notifications are server-only. A client cannot publish desk changes.
-  webSocketMessage(socket) {
-    socket.close(1008, "read only");
+  // Each visible, signed-in window owns one lease. No attendance history is written to SQLite.
+  members() {
+    return this.ctx.getWebSockets().filter(ws => ws.readyState === 1 && ws.deserializeAttachment()?.peer);
+  }
+
+  presence(socket, peer, online) {
+    try { socket.send(JSON.stringify({ type: "presence", peer, online })); }
+    catch { /* A closing socket will be removed by the runtime. */ }
+  }
+
+  leave(socket) {
+    const peer = socket.deserializeAttachment()?.peer;
+    if (!peer) return;
+    if (socket.readyState === 1) socket.serializeAttachment(null);
+    const others = this.members().filter(ws => ws !== socket);
+    if (others.some(ws => ws.deserializeAttachment().peer === peer)) return;
+    for (const ws of others) this.presence(ws, peer, false);
+  }
+
+  async webSocketMessage(socket, data) {
+    const current = socket.deserializeAttachment()?.peer;
+    if (data === "leave") return this.leave(socket);
+    const join = data === "join:a" || data === "join:b";
+    if (current ? data !== "renew" : !join) {
+      this.leave(socket);
+      return socket.close(1008, "invalid command");
+    }
+    const peer = current || "demo-" + data.slice(-1);
+    const others = this.members().filter(ws => ws !== socket);
+    const online = new Set(others.map(ws => ws.deserializeAttachment().peer));
+    const expires = Date.now() + leaseMs;
+    socket.serializeAttachment({ peer, expires });
+    // Send the caller's confirmation last so its initial roster is complete.
+    const other = peers.find(id => id !== peer);
+    this.presence(socket, other, online.has(other));
+    this.presence(socket, peer, true);
+    if (!current && !online.has(peer)) {
+      for (const ws of others) this.presence(ws, peer, true);
+    }
+    if (!current && await this.ctx.storage.getAlarm() === null)
+      await this.ctx.storage.setAlarm(expires);
+  }
+
+  async alarm() {
+    let next = Infinity;
+    for (const ws of this.members()) {
+      const { expires } = ws.deserializeAttachment();
+      if (expires > Date.now()) next = Math.min(next, expires);
+      else {
+        this.leave(ws);
+        ws.close(4000, "presence expired");
+      }
+    }
+    if (Number.isFinite(next)) await this.ctx.storage.setAlarm(next);
+  }
+
+  webSocketError(socket) {
+    this.leave(socket);
   }
 
   webSocketClose(socket) {
+    this.leave(socket);
     socket.close(1000);
   }
 

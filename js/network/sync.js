@@ -9,15 +9,23 @@ export function syncDemo(params, origin, model, plans, notify) {
   return new SharedDemo(model, actor, ids, notify);
 }
 
-// Profile data stays in the browser. Only desk assignments for actors a and b are shared.
+// Only desk assignments and temporary presence for the two demo actors are shared.
 class SharedDemo extends MockAdapter {
   constructor(model, actor, ids, notify) {
     super(model);
     this.syncActor = actor;
+    this.peer = "demo-" + actor;
+    this.present = new Set();
     this.name = "Demo " + actor.toUpperCase();
     this.key += ".sync." + actor;
     this.ids = ids;
     this.notify = notify;
+  }
+
+  setSignedIn(value) {
+    if (!!this.signedIn === value) return;
+    this.signedIn = value;
+    this.updateSession?.();
   }
 
   async login() {
@@ -52,8 +60,35 @@ class SharedDemo extends MockAdapter {
 
   subscribeUpdates(refresh) {
     let socket, retry, batch, timeout, delay = 1000, active = false;
+    let renew, expiry;
+    const clearPresence = () => {
+      clearTimeout(renew);
+      clearTimeout(expiry);
+      this.present.clear();
+    };
+    const scheduleRenewal = ws => {
+      clearTimeout(renew);
+      clearTimeout(expiry);
+      renew = setTimeout(() => {
+        if (ws === socket && ws.readyState === 1 && this.signedIn) ws.send("renew");
+      }, 30000);
+      expiry = setTimeout(() => {
+        if (ws !== socket) return;
+        socket = undefined;
+        ws.close(4000, "presence timeout");
+        retryLater();
+      }, 65000);
+    };
+    this.updateSession = () => {
+      clearPresence();
+      if (!this.connected || socket?.readyState !== 1) return;
+      socket.send(this.signedIn ? "join:" + this.syncActor : "leave");
+      if (this.signedIn) scheduleRenewal(socket);
+    };
     const status = connected => {
       this.connected = connected;
+      if (!connected) clearPresence();
+      else if (this.signedIn) this.updateSession();
       this.notify();
     };
     const retryLater = () => {
@@ -80,10 +115,20 @@ class SharedDemo extends MockAdapter {
         refresh(); // Cover changes between the initial read and connection, including reconnects.
       };
       ws.onmessage = ({ data }) => {
-        if (socket !== ws || typeof data !== "string" || data.length > 160 || batch) return;
+        if (socket !== ws || typeof data !== "string" || data.length > 160) return;
         let msg;
         try { msg = JSON.parse(data); } catch { return; }
-        if (msg?.type !== "desk:changed" || Object.keys(msg).length !== 3 ||
+        if (!msg || Object.keys(msg).length !== 3) return;
+        if (msg.type === "presence") {
+          if (!this.signedIn || !["demo-a", "demo-b"].includes(msg.peer) || typeof msg.online !== "boolean") return;
+          if (msg.peer === this.peer && msg.online) scheduleRenewal(ws);
+          if (this.present.has(msg.peer) === msg.online) return;
+          if (msg.online) this.present.add(msg.peer);
+          else this.present.delete(msg.peer);
+          this.notify();
+          return;
+        }
+        if (batch || msg.type !== "desk:changed" ||
             msg.day !== today() || !this.ids.has(msg.deskId)) return;
         batch = setTimeout(() => { batch = undefined; refresh(); }, 60);
       };
@@ -118,6 +163,7 @@ class SharedDemo extends MockAdapter {
       window.removeEventListener("online", resume);
       window.removeEventListener("pageshow", resume);
       window.removeEventListener("pagehide", hide);
+      this.updateSession = undefined;
       stopPolling();
       pause();
     };

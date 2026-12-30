@@ -83,9 +83,12 @@ const sockets = [];
 globalThis.WebSocket = class {
   constructor(url) {
     assert.equal(url, "ws://127.0.0.1:8787/ws");
+    this.commands = [];
+    this.readyState = 1;
     sockets.push(this);
   }
-  close() { this.closed = true; this.onclose(); }
+  send(command) { this.commands.push(command); }
+  close() { this.closed = true; this.readyState = 3; this.onclose(); }
 };
 const shared = syncDemo(params, site, "pria", [{ desks: [{ id: "tu-1" }] }], () => {});
 Object.defineProperty(globalThis, "localStorage", { value: { getItem: () => null } });
@@ -106,12 +109,28 @@ socket.onmessage({ data: "{" });
 const waitBatch = () => new Promise(resolve => setTimeout(resolve, 100));
 await waitBatch();
 assert.equal(snapshots, 2);
+const here = { type: "presence", peer: "demo-a", online: true };
+emit(here);
+assert.equal(shared.present.size, 0);
+assert.deepEqual(socket.commands, []);
 await secondOffice.login("");
 assert.equal(secondOffice.canReadNotes, false);
+assert.deepEqual(socket.commands, ["join:b"]);
+for (const invalid of [{ peer: "employee" }, { online: "true" }, { deskId: "tu-1" }])
+  emit({ ...here, ...invalid });
+assert.equal(shared.present.size, 0);
+emit(here);
+emit(here);
+emit({ ...here, peer: "demo-b" });
+assert.equal(shared.present.size, 2);
+assert.equal(secondOffice.mine, undefined);
+assert.equal(snapshots, 2);
 shared.createReservation = () => new Promise(resolve => { finish = resolve; });
 const booking = secondOffice.book("reserve", "tu-1");
 emit(frame);
 emit(frame);
+emit({ ...here, online: false });
+assert.deepEqual([...shared.present], ["demo-b"]);
 await waitBatch();
 assert.equal(snapshots, 2);
 assert.equal(secondOffice.mine, undefined);
@@ -121,14 +140,23 @@ assert.equal(snapshots, 3);
 assert.equal(secondOffice.mine, undefined);
 visibility(true);
 assert(socket.closed);
+assert.equal(shared.present.size, 0);
 visibility(false);
 assert.equal(sockets.length, 2);
+sockets[1].onopen();
+assert.deepEqual(sockets[1].commands, ["join:b"]);
 const resumed = snapshots;
 emit(frame);
+emit(here);
+assert.equal(shared.present.size, 0);
 await waitBatch();
 assert.equal(snapshots, resumed);
-secondOffice.unsubscribe();
+sockets[1].onmessage({ data: JSON.stringify(here) });
+assert(shared.present.has("demo-a"));
 secondOffice.logout();
+assert.equal(shared.present.size, 0);
+assert.deepEqual(sockets[1].commands, ["join:b", "leave"]);
+secondOffice.unsubscribe();
 assert(sockets[1].closed);
 assert.equal(timers.size, 0);
 console.log("Event, polling, kontrak GAS, respons terlambat dan penyegaran WebSocket lolos.");
